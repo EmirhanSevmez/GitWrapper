@@ -1,0 +1,345 @@
+:root {
+  --neon-green: #00ff41;
+  --neon-pink: #d700d7;
+  --bg-color: #050505;
+  --text-white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  color: var(--text-white);
+  font-family: 'Courier New', monospace;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Ensure root is full size for proper centering */
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+.layout-container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-color);
+}
+
+.start-screen {
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.start-screen input {
+  width: 100%;
+  padding: 1rem;
+  background: transparent;
+  border: 1px solid var(--neon-green);
+  color: var(--neon-green);
+  text-align: center;
+  font-size: 1.2rem;
+  border-radius: 5px;
+}
+
+.start-screen button {
+  width: 100%;
+  padding: 1rem;
+  background: var(--neon-green);
+  border: none;
+  font-weight: bold;
+  font-size: 1.1rem;
+  cursor: pointer;
+  border-radius: 5px;
+  text-transform: uppercase;
+}
+
+/* Story UI */
+.story-container {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  background: var(--bg-color);
+  overflow: hidden;
+}
+
+.progress-container {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  display: flex;
+  gap: 4px;
+  padding: 0 10px;
+  z-index: 100;
+}
+
+.progress-bg {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #fff;
+}
+
+/* Nav Zones */
+.nav-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 15%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.nav-zone:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.nav-left {
+  left: 0;
+  justify-content: flex-start;
+  padding-left: 1rem;
+}
+
+.nav-right {
+  right: 0;
+  justify-content: flex-end;
+  padding-right: 1rem;
+}
+
+/* Main Stage for Slide */
+.main-stage {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.slide-animator {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  top: 0;
+  left: 0;
+}
+
+.slide-inner {
+  width: 100%;
+  max-width: 500px;
+  padding: 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  position: relative;
+  z-index: 60;
+  /* Higher than nav zones (50) to allow selection */
+  pointer-events: auto;
+}
+
+/* Visuals */
+.avatar-large {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 3px solid var(--neon-green);
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+}
+
+.highlight {
+  color: var(--neon-green);
+  text-shadow: 0 0 10px var(--neon-green);
+}
+
+.big-stat {
+  font-size: 4rem;
+  font-weight: 800;
+  color: var(--neon-green);
+  text-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+}
+
+.grind-message {
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  color: var(--neon-pink);
+  border: 1px solid var(--neon-pink);
+  padding: 0.5rem 1rem;
+  display: inline-block;
+  max-width: 80%;
+}
+
+.lang-quote {
+  font-style: italic;
+  color: #aaa;
+  margin-top: 1rem;
+}
+
+/* Stack */
+.stack-list {
+  width: 100%;
+  text-align: left;
+}
+
+.stack-item {
+  margin-bottom: 1rem;
+}
+
+.lang-name {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.progress-bar-bg {
+  height: 10px;
+  background: #333;
+  margin-top: 5px;
+  border-radius: 5px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--neon-green);
+  border-radius: 5px;
+}
+
+.vibe-card {
+  border: 2px solid var(--neon-pink);
+  padding: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 0 15px var(--neon-pink);
+  animation: pulsate 2s infinite;
+}
+
+.persona-title {
+  font-size: 2.5rem;
+  color: var(--neon-pink);
+  margin: 10px 0;
+}
+
+@keyframes pulsate {
+  0% {
+    box-shadow: 0 0 10px var(--neon-pink);
+  }
+
+  50% {
+    box-shadow: 0 0 20px var(--neon-pink);
+  }
+
+  100% {
+    box-shadow: 0 0 10px var(--neon-pink);
+  }
+}
+
+/* RECEIPT STYLE */
+.receipt-card {
+  background: #eee;
+  color: #000;
+  width: 320px;
+  padding: 2rem;
+  font-family: 'Courier New', monospace;
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  margin-bottom: 2rem;
+}
+
+.receipt-card::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background:
+    linear-gradient(45deg, transparent 33.333%, #eee 33.333%, #eee 66.667%, transparent 66.667%),
+    linear-gradient(-45deg, transparent 33.333%, #eee 33.333%, #eee 66.667%, transparent 66.667%);
+  background-size: 20px 40px;
+  background-position: 0 0;
+}
+
+.receipt-header h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 900;
+}
+
+.receipt-header p {
+  margin: 5px 0;
+  font-size: 0.9rem;
+}
+
+.receipt-line {
+  border-top: 2px dashed #000;
+  margin: 1.5rem 0;
+}
+
+.receipt-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.r-row {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.receipt-footer h3 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.barcode {
+  font-family: 'Libre Barcode 39', cursive;
+  font-size: 2rem;
+  letter-spacing: 5px;
+  margin-top: 1rem;
+  opacity: 0.8;
+}
+
+/* Mobile Responsive Tweaks */
+@media (max-width: 480px) {
+  .big-stat {
+    font-size: 3.5rem;
+  }
+
+  .start-screen {
+    width: 95%;
+  }
+}
