@@ -143,6 +143,9 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  /* Prevent overflow on small heights */
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .slide-animator {
@@ -159,7 +162,7 @@ body {
 .slide-inner {
   width: 100%;
   max-width: 500px;
-  padding: 2rem;
+  padding: 1rem;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -173,8 +176,8 @@ body {
 
 /* Visuals */
 .avatar-large {
-  width: 180px;
-  height: 180px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
   border: 3px solid var(--neon-green);
   box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
@@ -186,7 +189,7 @@ body {
 }
 
 .big-stat {
-  font-size: 4rem;
+  font-size: clamp(2.5rem, 8vw, 4rem);
   font-weight: 800;
   color: var(--neon-green);
   text-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
@@ -245,7 +248,7 @@ body {
 }
 
 .persona-title {
-  font-size: 2.5rem;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
   color: var(--neon-pink);
   margin: 10px 0;
 }
@@ -268,7 +271,8 @@ body {
 .receipt-card {
   background: #eee;
   color: #000;
-  width: 320px;
+  width: 100%;
+  max-width: 320px;
   padding: 2rem;
   font-family: 'Courier New', monospace;
   position: relative;
@@ -335,11 +339,34 @@ body {
 
 /* Mobile Responsive Tweaks */
 @media (max-width: 480px) {
-  .big-stat {
-    font-size: 3.5rem;
+  .slide-inner {
+    padding: 1rem 1.5rem;
+    /* Increased side padding for safe zone */
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Intro Slide Title Fix */
+  .slide-inner h1 {
+    font-size: clamp(1.5rem, 6vw, 2.5rem);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    width: 100%;
+    line-height: 1.2;
   }
 
   .start-screen {
     width: 95%;
+  }
+
+  /* Compact header on mobile receipt */
+  .receipt-header h2 {
+    font-size: 1.5rem;
+  }
+
+  /* Make nav zones slightly smaller on tiny screens to give more content space */
+  .nav-zone {
+    width: 10%;
   }
 }
