@@ -102,7 +102,10 @@ func main() {
 
 	// 3. Fiber App
 	app := fiber.New()
-	app.Use(cors.New())
+	app.Use(cors.New(cors.Config{
+		AllowOrigins: os.Getenv("ALLOWED_ORIGIN"),
+		AllowHeaders: "Origin, Content-Type, Accept",
+	}))
 
 	// 4. Endpoint
 	app.Get("/:username", func(c *fiber.Ctx) error {

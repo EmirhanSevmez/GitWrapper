@@ -177,13 +177,29 @@ function App() {
 
   const fetchGitHubData = async () => {
     if (!username) return;
-    setLoading(true); setError(null); setUserData(null); setCurrentSlide(0); setDirection(0);
+    setLoading(true);
+    setError(null);
+    setUserData(null);
+    setCurrentSlide(0);
+    setDirection(0);
+
+
+    const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
+
     try {
-      const response = await fetch(`http://localhost:3000/${username}`);
+
+      const response = await fetch(`${API_BASE}/${username}`);
+
       if (!response.ok) throw new Error('User not found or API error');
+
       const data = await response.json();
-      setUserData(data); setCurrentSlide(0);
-    } catch (err) { setError(err.message); } finally { setLoading(false); }
+      setUserData(data);
+      setCurrentSlide(0);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const nextSlide = useCallback(() => {
