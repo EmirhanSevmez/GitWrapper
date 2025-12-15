@@ -202,32 +202,57 @@ function App() {
     }
   };
 
-  const downloadReceipt = async (e) => {
-    if (e) e.stopPropagation(); // Stop click from reaching nav zones
-
+  const handleSmartShare = async (platform) => {
     const element = document.getElementById('receipt-card');
-    if (!element) {
-      alert("Receipt element not found!"); // Debugging feedback
-      return;
-    }
+    if (!element) return;
 
+    // 1. Generate Image
     try {
       const canvas = await html2canvas(element, {
         useCORS: true,
-        scale: 2, // High resolution
-        backgroundColor: '#000000', // Force black background
-        logging: false
+        scale: 2,
+        backgroundColor: '#000000',
       });
 
-      const link = document.createElement('a');
-      link.download = `github-wrapped-2025-${new Date().getTime()}.png`;
-      link.href = canvas.toDataURL('image/png');
-      document.body.appendChild(link); // Required for Firefox
-      link.click();
-      document.body.removeChild(link);
+      // 2. Convert to Blob/File
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], "github-wrapped-2025.png", { type: "image/png" });
+
+        // 3. Try Native Sharing (Mobile - Image + Text)
+        // We only try native share if it supports files AND we are not forcing a specific desktop platform flow (unless it's 'native')
+        if (platform === 'native' && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: 'GitHub Wrapped 2025',
+              text: `My 2025 GitHub Stats! I am a ${analyzedData.personaType}. Check yours:`,
+              files: [file],
+              url: window.location.href
+            });
+            return; // Success
+          } catch (err) {
+            console.log("Share cancelled or failed", err);
+          }
+        }
+
+        // 4. Fallback for Desktop (Download + Open Link)
+        // Download image first
+        const link = document.createElement('a');
+        link.download = 'github-wrapped-2025.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        if (platform === 'twitter') {
+          const text = `My 2025 GitHub Persona: ${analyzedData.personaType}. 🚀 ${window.location.href}`;
+          window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank');
+        } else if (platform === 'linkedin') {
+          window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`, '_blank');
+        } else {
+          alert("Image downloaded! You can now share it manually.");
+        }
+      }, 'image/png');
     } catch (err) {
-      console.error("Download failed:", err);
-      alert("Could not download image. Try taking a screenshot!");
+      console.error("Smart share failed:", err);
+      alert("Could not generate image. Please try again.");
     }
   };
 
@@ -341,23 +366,6 @@ function App() {
               <div className="barcode">||| || ||| | |||| |||</div>
             </div>
           </div>
-          <button
-            onClick={downloadReceipt}
-            className="download-btn"
-            style={{
-              marginTop: '1rem',
-              padding: '10px 20px',
-              background: 'var(--neon-green)',
-              border: 'none',
-              fontWeight: 'bold',
-              cursor: 'pointer',
-              position: 'relative',
-              zIndex: 999, /* Crucial: Above everything */
-              pointerEvents: 'auto'
-            }}
-          >
-            DOWNLOAD RECEIPT ⬇️
-          </button>
         </div>
       );
       default: return null;
@@ -385,6 +393,76 @@ function App() {
           </motion.div>
         </AnimatePresence>
       </div>
+
+      {/* THE NEW FIXED DOCK (Only shows on last slide - Slide 7) */}
+      {currentSlide === 7 && (
+        <div style={{
+          position: 'fixed',
+          bottom: '50px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 99999,
+          display: 'flex',
+          justifyContent: 'center',
+          gap: '12px',
+          width: '90%',
+          pointerEvents: 'auto'
+        }}>
+          {/* Twitter/X Button */}
+          <button
+            onClick={() => handleSmartShare('twitter')}
+            style={{
+              borderRadius: '30px',
+              padding: '12px 24px',
+              fontWeight: 'bold',
+              background: '#000000',
+              color: '#ffffff',
+              border: '1px solid #333',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
+          >
+            Share Image + 𝕏
+          </button>
+
+          {/* LinkedIn Button */}
+          <button
+            onClick={() => handleSmartShare('linkedin')}
+            style={{
+              borderRadius: '30px',
+              padding: '12px 24px',
+              fontWeight: 'bold',
+              background: '#0077b5',
+              color: '#ffffff',
+              border: 'none',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+              cursor: 'pointer'
+            }}
+          >
+            Share on LinkedIn
+          </button>
+
+          {/* Native/Copy Button */}
+          <button
+            onClick={() => handleSmartShare('native')}
+            style={{
+              borderRadius: '30px',
+              padding: '12px 24px',
+              fontWeight: 'bold',
+              background: '#333',
+              color: '#ffffff',
+              border: 'none',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+              cursor: 'pointer'
+            }}
+          >
+            Save / Send
+          </button>
+        </div>
+      )}
     </div>
   );
 }
