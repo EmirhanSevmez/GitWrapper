@@ -80,8 +80,8 @@ Follow these steps to run the project locally.
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/yourusername/github-wrapped-2025.git
-cd github-wrapped-2025
+git clone https://github.com/EmirhanSevmez/GitWrapper.git
+cd GitWrapper
 ```
 
 ### 2. Backend Setup
