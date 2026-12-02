@@ -4,7 +4,7 @@ import { mockWrapped } from '../contract.js';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fail = (code, resetAt) => Object.assign(new Error(code), { code, resetAt });
 
-/** mock: '1' | 'nohours' | 'empty' | 'notfound' | 'ratelimit' | 'network' */
+/** mock: '1' | 'long' | 'nohours' | 'empty' | 'notfound' | 'ratelimit' | 'network' */
 export async function mockLoad(username, year, onProgress, mock) {
   const steps = ['Finding your profile', 'Counting commits', 'Reading commit messages'];
   for (let i = 0; i < steps.length; i++) {
@@ -14,6 +14,15 @@ export async function mockLoad(username, year, onProgress, mock) {
   if (mock === 'notfound' || mock === 'network') throw fail(mock.toUpperCase());
   if (mock === 'ratelimit') throw fail('RATE_LIMIT', new Date(Date.now() + 95000));
   const w = { ...mockWrapped, user: { ...mockWrapped.user, login: username || mockWrapped.user.login } };
+  if (mock === 'long') { // uzun ad, uzun repo adı, büyük sayılar: kartın sığma denemesi
+    return {
+      ...w,
+      user: { ...w.user, name: 'Bartholomew Montgomery-Fitzgerald', login: 'a-very-long-github-username-here' },
+      totals: { ...w.totals, commits: 15210, prs: 991, starsEarned: 993680 },
+      topRepos: [{ ...w.topRepos[0], name: 'eslint-plugin-unicorn' }, ...w.topRepos.slice(1)],
+      languages: [{ ...w.languages[0], name: 'Jupyter Notebook' }, ...w.languages.slice(1)],
+    };
+  }
   if (mock === 'nohours') return { ...w, commitsSampled: true, byHour: null, messages: null };
   if (mock === 'empty') {
     return {

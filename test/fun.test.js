@@ -4,7 +4,7 @@ import { mockWrapped as w } from '../src/contract.js';
 import { badgesFor } from '../src/engine/badges.js';
 import { confessions, longestGap, ROASTS } from '../src/engine/jokes.js';
 import { pickPersona } from '../src/engine/persona.js';
-import tr from '../src/i18n/tr.js';
+import tr, { ek } from '../src/i18n/tr.js';
 import en from '../src/i18n/en.js';
 import { badgesFor as badgesIn } from '../src/engine/badges.js';
 import { hoursQuiz, languageQuiz, weekdayQuiz } from '../src/ui/quiz.js';
@@ -52,4 +52,5 @@ test('i18n: tr mirrors en and produces localized output', () => {
   assert.equal(badgesIn(w, tr)[0].name, 'Yüzbaşı');
   assert.equal(weekdayQuiz(w, tr).options[weekdayQuiz(w, tr).answer], tr.weekdays[en.weekdays.indexOf(weekdayQuiz(w).options[weekdayQuiz(w).answer])]);
   assert.match(confessions([{ word: 'fix', count: 3 }], tr)[0], /3 kez/);
+  assert.deepEqual([35, 40, 26, 100, 10, 3, 9, 0].map(ek), ["'i", "'ı", "'sı", "'ü", "'u", "'ü", "'u", "'ı"]);
 });

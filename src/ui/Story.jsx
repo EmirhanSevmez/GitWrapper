@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '../i18n/index.js';
+import Backdrop from './Backdrop.jsx';
 import { deckFor } from './deck.js';
 import { useReducedMotion } from './hooks.js';
 
@@ -84,11 +85,18 @@ export default function Story({ wrapped, onExit, onRefresh }) {
     go(e.clientX - r.left < r.width / 3 ? -1 : 1);
   };
 
+  // İmleç konumu CSS değişkenine yazılır (durum yok, yeniden çizim yok): arka plan kareleri imlecin yakınında parlar.
+  const glow = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+  };
   const { C, tone } = SLIDES[index];
   return (
     <div className="story-wrap">
       <button className="nav" onClick={() => go(-1)} aria-disabled={index === 0} aria-label={t.story.prev}>‹</button>
-      <section className="stage" data-tone={tone} aria-roledescription="carousel" aria-label={t.story.aria(wrapped.user.login, wrapped.year)}>
+      <section className="stage" data-tone={tone} style={{ '--gx': `${15 + ((index * 37) % 70)}%` }} onPointerMove={glow} aria-roledescription="carousel" aria-label={t.story.aria(wrapped.user.login, wrapped.year)}>
+        <Backdrop slideId={SLIDES[index].id} w={wrapped} />
         <header className="top">
           <ol className="progress" aria-hidden="true">
             {SLIDES.map((s, i) => (
