@@ -14,7 +14,7 @@ const user = {
   followers: { totalCount: 4 }, publicRepos: { totalCount: 6 },
   repositories: { nodes: [{ stargazerCount: 10, createdAt: '2026-02-01T00:00:00Z' }, { stargazerCount: 5, createdAt: '2020-02-01T00:00:00Z' }] },
   contributionsCollection: {
-    totalCommitContributions: 9, totalPullRequestContributions: 2, totalIssueContributions: 1,
+    totalCommitContributions: 9, restrictedContributionsCount: 4, totalPullRequestContributions: 2, totalIssueContributions: 1,
     contributionCalendar: { weeks: [{ contributionDays: [day('2026-05-01', 2), day('2026-05-02', 3), day('2026-05-03', 1), day('2026-05-10', 4)] }] },
     commitContributionsByRepository: [
       repo('small', 2),
@@ -51,7 +51,7 @@ test('valid request: one GraphQL call, contract fields, cache header', async () 
   assert.deepEqual(validateWrapped(w, 2026), []);
   assert.equal(w.year, 2026);
   assert.deepEqual(w.user, { login: 'Bob', name: null, avatarUrl: 'https://x/a.png', createdAt: '2020-01-01T00:00:00Z', followers: 4, publicRepos: 6 });
-  assert.deepEqual(w.totals, { commits: 9, prs: 2, issues: 1, starsEarned: 15, reposCreated: 1 });
+  assert.deepEqual(w.totals, { commits: 13, prs: 2, issues: 1, starsEarned: 15, reposCreated: 1 });
   assert.equal(w.commitsSampled, false);
   assert.equal(w.calendar.length, 365);
   assert.deepEqual(w.calendar[0], { date: '2026-01-01', count: 0 });

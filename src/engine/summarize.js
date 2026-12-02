@@ -54,7 +54,9 @@ export function summarize(u, year) {
     year,
     user: { login: u.login, name: u.name ?? null, avatarUrl: u.avatarUrl, createdAt: u.createdAt, followers: u.followers.totalCount, publicRepos: u.publicRepos.totalCount },
     totals: {
-      commits: cc.totalCommitContributions,
+      // Özel katkılar: yalnızca kullanıcı GitHub'da "özel katkıları profilimde göster"i açtıysa sıfırdan büyük gelir; sadece sayıdır, repo adı yok.
+      // ponytail: GitHub bu sayıda özel PR/issue'ları commit'ten ayırmaz, hepsi commit'e eklenir (profildeki toplamla aynı mantık)
+      commits: cc.totalCommitContributions + (cc.restrictedContributionsCount ?? 0),
       prs: cc.totalPullRequestContributions,
       issues: cc.totalIssueContributions,
       starsEarned: owned.reduce((s, r) => s + r.stargazerCount, 0),

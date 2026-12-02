@@ -33,7 +33,7 @@ export default {
   how: {
     q: 'Nasıl hesaplanıyor?',
     items: [
-      'Sadece herkese açık katkılar sayılır. Özel repolardaki işlerini göremiyoruz.',
+      "Veriler GitHub'dan gelir. Özel repolardaki katkıların, GitHub ayarlarında 'Include private contributions on my profile' seçeneği açıksa toplama eklenir; bize sadece sayı gelir, repo adı gelmez.",
       "Toplamlar, takvim, seriler ve gün dağılımı GitHub'ın katkı takviminden gelir (commit, pull request, issue).",
       "Saatler ve commit mesajları örneklemdir: en çok commit attığın beş repodan en fazla 500 commit'e bakıyoruz. GitHub'ın arama sınırına takılırsak o slaytları atlıyoruz.",
       'Yıldız sayısı, repolarının bugüne kadar topladığıdır; sadece bu yıl gelenler değil.',

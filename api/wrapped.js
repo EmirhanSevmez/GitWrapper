@@ -11,7 +11,7 @@ const QUERY = `query($login: String!, $from: DateTime!, $to: DateTime!) {
       nodes { stargazerCount createdAt }
     }
     contributionsCollection(from: $from, to: $to) {
-      totalCommitContributions totalPullRequestContributions totalIssueContributions
+      totalCommitContributions totalPullRequestContributions totalIssueContributions restrictedContributionsCount
       contributionCalendar { weeks { contributionDays { date contributionCount } } }
       commitContributionsByRepository(maxRepositories: 25) {
         contributions { totalCount }

@@ -24,7 +24,7 @@ export default {
   how: {
     q: 'How is this calculated?',
     items: [
-      'Data comes from GitHub and covers public contributions only. Private work is not counted.',
+      'Data comes from GitHub. Private contributions are added to your total only if you turned on "Include private contributions on my profile" in GitHub; we get the number, never repository names.',
       "Totals, the calendar, streaks and weekdays use GitHub's contribution calendar (commits, pull requests and issues).",
       "Commit hours and messages come from a sample: up to 500 commits from your five most-committed repositories. If GitHub's search limit is hit, those slides are left out.",
       'Stars are the all-time total on your own repositories, not stars earned this year.',
