@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Bağlantı önizleme görselinin kaynağı (public/og.png). Üretim: Edge headless, bkz. README "Preview image". Uygulamanın parçası değil. -->
+<meta charset="utf-8">
+<title>GitWrapped og</title>
+<style>
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: #f4f7fb;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(90% 120% at 0% 0%, #0f5a2c, transparent 62%), linear-gradient(180deg, #07130d, #0b0f14); }
+  .t { position: absolute; left: 70px; top: 62px; }
+  .eyebrow { font: 600 26px ui-monospace, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #39d353; }
+  h1 { margin: 10px 0 0; font-size: 132px; line-height: 1.05; letter-spacing: -.04em; }
+  p { margin: 14px 0 0; font-size: 46px; line-height: 1.2; color: #d5dce6; }
+  svg { position: absolute; left: 70px; top: 430px; }
+</style>
+<div class="t"><div class="eyebrow">Your year in code</div><h1>GitWrapped</h1><p>Your GitHub year, told like a story.</p></div>
+<svg id="hm" width="1060" height="136" viewBox="0 0 1060 136"></svg>
+<script>
+  // Sahte, deterministik ısı haritası motifi (53 hafta x 7 gün).
+  const A = [0.08, 0.3, 0.52, 0.76, 1];
+  let s = 7, out = '';
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let c = 0; c < 53; c++) for (let r = 0; r < 7; r++) {
+    const bias = 0.35 + 0.45 * Math.sin(c / 6) ** 2;
+    const l = rnd() < bias ? 1 + Math.floor(rnd() ** 1.6 * 4) : 0;
+    out += `<rect x="${c * 20}" y="${r * 20}" width="16" height="16" rx="3" fill="${l ? '#39d353' : '#fff'}" fill-opacity="${A[l]}"/>`;
+  }
+  document.getElementById('hm').innerHTML = out;
+</script>

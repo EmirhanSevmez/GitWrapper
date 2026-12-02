@@ -1,0 +1,9 @@
+.share-dock { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.share-dock button, .share-dock a {
+  font: inherit; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid currentColor; background: transparent; color: inherit; text-decoration: none;
+}
+.share-dock button:disabled { opacity: .6; cursor: progress; }
+.share-dock__msg { flex-basis: 100%; margin: 0; text-align: center; min-height: 1.2em; font-size: .85rem; }
+.share-dock__fmt { flex-basis: 100%; display: flex; gap: 8px; justify-content: center; }
+.share-dock button[aria-pressed=true] { background: #39d353; border-color: #39d353; color: #04130a; font-weight: 700; }

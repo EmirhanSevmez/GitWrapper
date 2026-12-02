@@ -1,131 +1,106 @@
-# 🚀 GitHub Wrapped 2025
+# GitWrapped
 
-> **Your coding year, analyzed, visualized, and roasted.**
+[![CI](https://github.com/EmirhanSevmez/GitWrapper/actions/workflows/ci.yml/badge.svg)](https://github.com/EmirhanSevmez/GitWrapper/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-![Go Version](https://img.shields.io/badge/go-1.25-blue?logo=go&style=flat-square)
-![React](https://img.shields.io/badge/react-18-blue?logo=react&style=flat-square)
-![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
-![Status](https://img.shields.io/badge/status-active-success?style=flat-square)
+Live demo: https://git-wrapper.vercel.app
 
----
+| Start | Calendar slide | Summary card |
+|---|---|---|
+| <img src="docs/screenshots/1-home.png" width="200" alt="Start screen"> | <img src="docs/screenshots/2-calendar.png" width="200" alt="Calendar slide"> | <img src="docs/screenshots/3-summary.png" width="200" alt="Summary card slide"> |
 
-## 📖 Introduction
+The screenshots use fake data (`?mock=1`), not a real account.
 
-**GitHub Wrapped 2025** is a full-stack web experience that brings the viral "Spotify Wrapped" storytelling format to the developer community. Instead of top songs, we visualize your commits, top languages, and coding habits.
+Type a GitHub username and get that user's year on GitHub as a set of story slides.
 
-But we didn't stop at analytics. Using a custom **Personality Engine**, the app analyzes your metadata to assign you a "Coder Persona"—ranging from the hardworking "Weekend Warrior" to the mythical "10x Developer"—complete with witty, sarcastic commentary on your coding lifestyle.
+## Features
 
-## ✨ Key Features
+- Story slides with tap and keyboard navigation (arrow keys, space to pause, Escape to close) and auto-advance.
+- Totals for commits, pull requests, issues and new repositories, plus GitHub's contribution calendar as a heatmap.
+- Loudest month, weekday split, commit hours, longest streak and busiest day.
+- Top languages and top repositories, and commit-message habits (most used words, shortest and longest message).
+- A deterministic "developer persona" with the data that earned it.
+- Shareable summary card as a PNG in two formats: Story 9:16 (1080x1920, the default) or Post 4:5. Native share sheet, PNG download, link copy, X and LinkedIn links. Deep link: `?u=<login>&year=<year>`.
+- Year picker (last year is the default in January), a "How is this calculated?" note and a "Refresh data" button that skips the browser cache.
+- Dedicated screens for quiet years, missing commit times and rate limits.
 
-- **📱 Story Mode UI**: An immersive, Instagram-style story viewer built with **Framer Motion**, featuring smooth transitions, pause-on-hold, and mobile-first responsive design.
-- **⚡ Smart Caching**: Implements a robust caching layer using **Redis (Upstash)**. Heavy GitHub GraphQL queries are cached for 24 hours (TTL), protecting the app from API rate limits and ensuring sub-second load times for returning users.
-- **🧠 The Roast Engine**: A logic layer that evaluates your commit timestamps, language diversity, and pull request volume to mathematically determine your "Vibe" and "Work Style".
-- **🔥 Viral Sharing**:
-    - **Smart Share**: Automatically generates a high-res image of your "Receipt" using `html2canvas`.
-    - **Native Integration**: Uses the **Web Share API (Level 2)** to attach the image directly to native share sheets on mobile (Instagram/Twitter), while falling back to a seamless download flow on desktop.
-- **🛡️ Secure Architecture**: Built on a **Backend-for-Frontend (BFF)** pattern. Your GitHub Personal Access Token (PAT) never touches the client browser.
-
-## 🛠️ Tech Stack
-
-### Backend (The Brain)
-- **Language**: Go (Golang) 1.25
-- **Framework**: Fiber v2 (Fast HTTP engine)
-- **Data Source**: GitHub GraphQL API v4
-- **Cache**: Redis (Upstash Serverless)
-
-### Frontend (The Face)
-- **Framework**: React 18 + Vite
-- **Styling**: Modern CSS (`clamp()` typography, Cylinder 3D effects, Glassmorphism)
-- **Animation**: Framer Motion
-- **Utilities**: `html2canvas`, `canvas-confetti`
-
----
-
-## 🏗️ Architecture & Security
-
-This project prioritizes security and performance. The frontend is a "dumb" view layer that communicates valid usernames to the backend. The backend handles all authentication with GitHub, ensuring tokens are never exposed.
+## How it works
 
 ```mermaid
 graph LR
-    User[User Client] -- "GET /:username" --> BFF[Go/Fiber Backend]
-    subgraph "Server Side"
-    BFF -- "Check Cache" --> Redis[(Redis/Upstash)]
-    Redis -- "Hit (JSON)" --> BFF
-    Redis -- "Miss" --> BFF
-    BFF -- "GraphQL Query (Auth)" --> GitHub[GitHub API]
-    GitHub -- "Raw Data" --> BFF
-    BFF -- "Process & Roast" --> BFF
-    BFF -- "Set Cache (TTL 24h)" --> Redis
-    end
-    BFF -- "Sanitized JSON" --> User
+    B[Browser] -- "GET /api/wrapped?u=&year=" --> F["/api/wrapped (Vercel function, token from env)"]
+    F -- "one GraphQL request" --> G[GitHub GraphQL API]
+    B -. "optional: up to 5 commit searches (hours, messages)" .-> S[GitHub Search API]
 ```
 
-### Security Measures
-1.  **Input Validation**: Strict regex validation on usernames to prevent injection attacks.
-2.  **Rate Limiting**: IP-based rate limiting via Fiber middleware.
-3.  **CORS**: Strict Origin policies configured for production domains.
-4.  **Environment Isolation**: `GITHUB_TOKEN` and `REDIS_URL` are strictly server-side environment variables.
+- The server function reads the public contribution data with a single GraphQL request and returns it with a 24-hour edge cache.
+- The browser then tries up to five unauthenticated commit searches to fill in commit hours and messages. If GitHub's search limit blocks them, those two slides are left out.
+- Aggregation, the persona and rendering run in the browser. The share image is drawn with `html2canvas`, loaded on demand.
 
----
+## Privacy and security
 
-## 🚀 Getting Started
+- The GitHub token lives only in the server environment (`GITHUB_TOKEN`). It is never sent to the browser.
+- Only public GitHub data is read. Private contributions are not visible.
+- No database and no accounts. The only thing stored is a 24-hour cache of the result in the visitor's `localStorage`.
+- To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-Follow these steps to run the project locally.
+## Known limits
 
-### Prerequisites
-- Go 1.21+
-- Node.js 18+
-- A GitHub Personal Access Token (Classic)
-- An Upstash Redis URL (or local Redis)
+- Public activity only; the numbers differ from your own profile if you have private work.
+- Commit hours and messages come from a sample: at most 500 commits from your five most-committed repositories. They can be missing entirely when GitHub's search limit (10 requests per minute per IP, unauthenticated) is hit.
+- "Total stars" is all-time, counted over your own non-fork repositories (first 100 by stars). It is not a yearly number.
+- The server shares one token, so heavy traffic can exhaust its quota; the app then shows a "too many people" screen.
+- Results can be up to 24 hours old. "Refresh data" clears the browser copy, but the server's edge cache may still serve the same data.
+- The share image was checked in a Chromium browser only, not in Safari/iOS or Firefox.
 
-### 1. Clone the Repository
+## Run locally
+
+Requires Node.js (current LTS).
+
 ```bash
 git clone https://github.com/EmirhanSevmez/GitWrapper.git
 cd GitWrapper
-```
-
-### 2. Backend Setup
-Navigate to the backend directory and set up the environment.
-
-```bash
-cd backend
-cp .env.example .env
-# Edit .env and add your keys:
-# GITHUB_TOKEN=ghp_...
-# REDIS_URL=redis://default:...@...upstash.io:6379
-# PORT=3000
-# ALLOWED_ORIGIN=http://localhost:5173
-
-go mod download
-go run .
-```
-*The backend should now be running on `http://localhost:3000`.*
-
-### 3. Frontend Setup
-Open a new terminal and navigate to the frontend directory.
-
-```bash
-cd frontend
+cp .env.example .env.local
+# put a token in .env.local (see below)
 npm install
-npm run dev
+npm run dev      # http://localhost:5173
 ```
-*The frontend should now be running on `http://localhost:5173`.*
 
+Create the token at GitHub > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token, and tick no scopes. A token without scopes can only read public data, which is all this app needs.
 
-## 🔮 Roadmap
+The dev server serves `/api/wrapped` itself. In development, `?mock=1&u=octocat` shows fake data without any request (variants: `nohours`, `empty`, `notfound`, `ratelimit`, `network`). The mock is not part of the production build.
 
-- [x] **Smart Share**: Native image attachment for mobile sharing.
-- [x] **Safe Zones**: Full-screen responsive layout with safe zones for notches/nav bars.
-- [ ] **Compare Mode**: Duel your friends to see who has the higher "Grind Score".
-- [ ] **Org Analytics**: Wrapped for entire GitHub Organizations.
-- [ ] **Music Integration**: Auto-play a lo-fi beat that matches your coding speed.
+## Deploy to Vercel
 
-## 📄 License
+1. Push the repository to GitHub and import it in Vercel (New Project). Vite is detected automatically and `api/wrapped.js` is deployed as a function.
+2. Under Settings > Environment Variables add `GITHUB_TOKEN` (the scope-less token from above) for Production.
+3. Deploy. The site is served from the domain root.
 
-Distributed under the MIT License. See `LICENSE` for more information.
+## Scripts
 
----
+| Script | What it does |
+|---|---|
+| `npm run dev` | Vite dev server with the local `/api/wrapped` |
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serve the production build (static only, no `/api`) |
+| `npm run lint` | ESLint |
+| `npm test` | `node --test` |
 
-<p align="center">
-  Built with 💻 and ☕ by <a href="https://github.com/EmirhanSevmez">Emirhan Sevmez</a>
-</p>
+## Project structure
+
+```
+api/wrapped.js        Vercel function: one GraphQL request, returns the core data
+src/contract.js       Shared data contract (Wrapped shape, WrappedError)
+src/data/             Client data layer: getWrapped, cache, commit search
+src/engine/           Pure functions: summarize, analyze commits, persona
+src/ui/               Screens, slides, summary card, dev-only mock
+src/share/            Share dock (PNG, native share, links)
+src/App.jsx           View state and URL handling
+test/                 node --test suites
+public/               Icons and web manifest
+.github/workflows/    CI (lint, test, build)
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE).

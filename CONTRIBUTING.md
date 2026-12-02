@@ -1,109 +1,57 @@
-# Contributing to GitWrapped 2025
+# Contributing to GitWrapped
 
-First off, thank you for considering contributing to GitWrapped 2025! We are thrilled to have you here. Whether you're fixing a bug, improving the "Cyberpunk/Neon" aesthetic, or optimizing our backend performance, your help is essential.
+Thank you for considering a contribution. Whether you are fixing a bug, improving the slides or keeping the app fast and light, your help is welcome.
 
-## 🤝 Welcome
-
-We want to make contributing to this project as easy and transparent as possible, whether it's:
-
-- Reporting a bug
-- Discussing the current state of the code
-- Submitting a fix
-- Proposing new features
-
-## 🐞 Reporting Issues
+## Reporting Issues
 
 We use GitHub issues to track public bugs and feature requests.
 
-1.  **Check existing issues:** Before submitting a new one, please search the open issues to see if your bug or feature has already been reported.
-2.  **Be descriptive:** If you find a bug, please create a new issue and include:
-    - A clear, descriptive title.
-    - Steps to reproduce the issue.
-    - Screenshots or screen recordings (highly encouraged for UI glitches).
-    - Environment details (OS, Browser, etc.).
+1.  **Check existing issues** before submitting a new one.
+2.  **Be descriptive.** Include a clear title, steps to reproduce, screenshots or recordings for UI glitches, and your environment (OS, browser).
 
-## 🔒 SECURITY POLICY
+## Security
 
-> [!IMPORTANT]
-> **DO NOT REPORT SECURITY VULNERABILITIES VIA PUBLIC GITHUB ISSUES.**
+Do not report security vulnerabilities in public issues. Follow [SECURITY.md](SECURITY.md) and use GitHub's "Report a vulnerability" form.
 
-If you discover a security vulnerability, please disclose it responsibly by contacting the maintainers privately. You can reach us via **private email or direct message**.
+## Local Development Setup
 
-We take security seriously, especially given that we handle GitHub user data. Please allow us time to investigate and patch the vulnerability before making it public.
+The project is a React + Vite app plus one server function (`api/wrapped.js`) that talks to the GitHub GraphQL API with a token. Prerequisite: Node.js (current LTS).
 
-## 💻 Local Development Setup
+```bash
+git clone https://github.com/EmirhanSevmez/GitWrapper.git
+cd GitWrapper
+cp .env.example .env.local   # then set GITHUB_TOKEN (a classic token with no scopes is enough)
+npm install
+npm run dev
+```
 
-To get started with GitWrapped 2025 locally, ensure you have the following prerequisites:
+- `?mock=1&u=octocat` (dev server only) shows fake data without spending API quota. Variants: `nohours`, `empty`, `notfound`, `ratelimit`, `network`.
+- `src/contract.js` defines the data shape shared by the server function, the data layer and the UI. Change it deliberately and update the tests.
+- Before opening a PR run `npm run lint`, `npm test` and `npm run build`.
 
--   **Go 1.25+**
--   **Node.js 18+**
--   **Redis** (running locally or accessible via URL)
-
-### Setup Steps
-
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/EmirhanSevmez/GitWrapper.git
-    cd GitWrapper
-    ```
-
-2.  **Backend Setup:**
-    -   Navigate to the backend directory.
-    -   Create a `.env` file based on the example (ensure you set `GITHUB_TOKEN` and `REDIS_URL`).
-    -   Install dependencies and run:
-        ```bash
-        go mod download
-        go run main.go
-        ```
-
-3.  **Frontend Setup:**
-    -   Navigate to the frontend directory.
-    -   Create a `.env` file (ensure `VITE_API_URL` is set).
-    -   Install dependencies and start the dev server:
-        ```bash
-        npm install
-        npm run dev
-        ```
-
-## 🔀 Pull Request Process
+## Pull Request Process
 
 We follow a standard Fork -> Branch -> PR workflow.
 
 1.  **Fork** the repository to your own GitHub account.
 2.  **Clone** your fork locally.
-3.  **Create a new branch** for your work. Use a descriptive name:
-    -   `feat/new-feature`
-    -   `fix/bug-name`
-    -   `docs/update-readme`
-4.  **Make your changes.**
-5.  **Push** your branch to your fork.
-6.  **Submit a Pull Request** to the `main` branch of the original repository.
+3.  **Create a new branch** with a descriptive name: `feat/new-feature`, `fix/bug-name` or `docs/update-readme`.
+4.  **Make your changes** and push the branch to your fork.
+5.  **Submit a Pull Request** to the `main` branch of the original repository, explaining the change and linking relevant issues.
 
-Please ensure your PR description clearly explains the changes and links to any relevant issues.
+## Coding Guidelines
 
-## 📏 Coding Guidelines
+- Use functional React components and hooks.
+- Keep it small: no state manager, router or animation library. Animations are plain CSS and respect `prefers-reduced-motion`.
+- The UI only consumes the `Wrapped` object; it does not call GitHub itself.
+- Never put tokens, secrets or personal data in the repository.
 
-### Go (Backend)
--   **Formatting:** Always run `gofmt` before committing.
--   **Security:** Pay strict attention to input validation. We rely on rate limiting and validation to keep the service secure.
--   **Performance:** Keep an eye on allocations. We use Fiber for speed.
+## Commit Messages
 
-### React (Frontend)
--   **Components:** Use **Functional Components** and **Hooks**.
--   **Aesthetic:** Maintain the **Cyberpunk/Neon** visual theme.
-    -   Use `Framer Motion` for animations.
-    -   Ensure UI elements fit the established color palette and "vibe".
-
-## 💬 Commit Messages
-
-We prefer **Conventional Commits** to keep our history clean and readable.
+We prefer **Conventional Commits**.
 
 Examples:
--   `feat: add new roast generator logic`
--   `fix: resolve redis connection timeout`
--   `style: update neon glow on buttons`
+-   `feat: add a quiet-year slide`
+-   `fix: handle GitHub rate-limit reset time`
+-   `style: tighten slide spacing on small screens`
 -   `docs: update contributing guidelines`
-
----
-
-Thank you for contributing to GitWrapped 2025! 🚀

@@ -1,0 +1,16 @@
+// Dikey çubuklar (CSS). highlight: vurgulanacak indeks. labelEvery: etiket aralığı. names: ekran okuyucu için tam adlar.
+export default function Bars({ values, labels, names = labels, highlight, labelEvery = 1, label }) {
+  const max = Math.max(1, ...values);
+  return (
+    <div className="bars" role="img" aria-label={`${label}. Highest: ${names[highlight]}, ${values[highlight]}.`}>
+      {values.map((v, i) => (
+        <div className="bar-col" key={i}>
+          <div className="bar-track">
+            <div className={`bar${i === highlight ? ' hot' : ''}`} style={{ height: `${Math.max(2, (v / max) * 100)}%`, animationDelay: `${i * 25}ms` }} />
+          </div>
+          <span className="bar-label" aria-hidden="true">{i % labelEvery === 0 ? labels[i] : ''}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
