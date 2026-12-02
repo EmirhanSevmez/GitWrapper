@@ -177,8 +177,7 @@ blockquote.clip { display: -webkit-box; -webkit-line-clamp: 5; line-clamp: 5; -w
 .card-badges { display: flex; gap: 5px; overflow: hidden; }
 .card-story .card-badges { flex-wrap: wrap; }
 .card .heatmap { flex: none; }
-.hm-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); gap: 1px; }
-.hm-grid i { aspect-ratio: 1; border-radius: 1px; }
+canvas.heatmap { display: block; width: 100%; height: auto; }
 .card-badges li { font-size: .66rem; padding: 2px 8px 5px; border: 1px solid rgba(255,255,255,.28); border-radius: 99px; color: #f4f7fb; white-space: nowrap; }
 
 /* paylaşım önizlemesi: 9:16 kartın küçültülmüş kopyası (yakalanan kart ekran dışındaki asıl kopyadır) */
@@ -215,8 +214,6 @@ blockquote.clip { display: -webkit-box; -webkit-line-clamp: 5; line-clamp: 5; -w
 .card-cap { font-size: 32px; color: #aab4c3; }
 .card-story .card-grid dd { font-size: 54px; }
 .card-story .card-grid dd.long { font-size: 40px; }
-.card-story .hm-grid { gap: 3px; }
-.card-story .hm-grid i { border-radius: 3px; }
 .card-story .card-langs { gap: 24px; }
 .card-story .card-langbar { height: 40px; border-radius: 20px; }
 .card-story .card-langs ul { gap: 12px 36px; }
