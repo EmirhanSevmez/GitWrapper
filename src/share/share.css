@@ -9,6 +9,10 @@
 .share-dock__fmt button[aria-pressed=true] { background: rgba(255,255,255,.14); color: var(--fg); }
 .share-dock__fmt small { font-weight: 400; font-size: .8em; opacity: .75; margin-left: 5px; }
 
+.share-dock__roast { display: flex; align-items: center; gap: 8px; font-size: .92rem; cursor: pointer; }
+.share-dock__roast input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+.share-dock__roast small { color: var(--muted); }
+
 .share-dock__main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .share-dock__main button { padding: 14px 12px; border-radius: 12px; font-weight: 700; border: 1px solid var(--line); }
 .share-dock__main button:not(:disabled):hover { background: rgba(255,255,255,.1); }

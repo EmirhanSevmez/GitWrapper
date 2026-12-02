@@ -19,7 +19,7 @@ export function analyzeCommits(commits, year) {
   }
   const words = new Map();
   for (const s of subjects) for (const w of s.toLowerCase().match(/\p{L}{3,}/gu) || []) if (!STOP.has(w)) words.set(w, (words.get(w) || 0) + 1);
-  const topWords = [...words].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5).map(([word, count]) => ({ word, count }));
+  const topWords = [...words].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 12).map(([word, count]) => ({ word, count }));
   const byLen = [...subjects].sort((a, b) => a.length - b.length);
   return { byHour, messages: { shortest: byLen[0] ?? null, longest: byLen.at(-1) ?? null, topWords } };
 }

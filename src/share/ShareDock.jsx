@@ -13,7 +13,7 @@ async function renderPng(node) {
 const IMG_ERR = 'Could not create the image. Please try again.';
 const fail = (msg) => Object.assign(new Error(msg), { shown: true });
 
-export default function ShareDock({ wrapped, targetRef, storyRef, kind, onKind }) {
+export default function ShareDock({ wrapped, targetRef, storyRef, kind, onKind, roast, onRoast }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const cache = useRef({}); // PNG önceden üretilir: Safari paylaşımı, tıklamadan sonra uzun beklemeyi kullanıcı hareketi saymaz
@@ -27,18 +27,19 @@ export default function ShareDock({ wrapped, targetRef, storyRef, kind, onKind }
   ].filter(Boolean).join(', ');
   const text = `My ${year} on GitHub: ${wrapped.persona.title}. ${facts}.`;
 
-  const png = () => (cache.current[kind] ??= (async () => {
+  const key = `${kind}${roast ? '-roast' : ''}`;
+  const png = () => (cache.current[key] ??= (async () => {
     const node = (kind === 'story' ? storyRef : targetRef)?.current;
     if (!node) throw new Error('no target');
     return renderPng(node);
-  })().catch(() => { delete cache.current[kind]; throw fail(IMG_ERR); }));
+  })().catch(() => { delete cache.current[key]; throw fail(IMG_ERR); }));
 
   // Slayt animasyonu bitince (0.5 sn) ve biçim değişince seçili kartı hazırla.
   useEffect(() => {
     const t = setTimeout(() => png().catch(() => {}), 800);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind]);
+  }, [key]);
 
   const run = (fn, errText) => async () => {
     if (busy) return;
@@ -91,6 +92,7 @@ export default function ShareDock({ wrapped, targetRef, storyRef, kind, onKind }
         <button type="button" aria-pressed={kind === 'story'} onClick={() => onKind('story')}>Story<small>9:16</small></button>
         <button type="button" aria-pressed={kind === 'post'} onClick={() => onKind('post')}>Post<small>4:5</small></button>
       </div>
+      <label className="share-dock__roast"><input type="checkbox" checked={roast} onChange={(e) => onRoast(e.target.checked)} />Roast mode<small>a less flattering card</small></label>
       <div className="share-dock__main">
         <button type="button" className="share-dock__go" onClick={share} disabled={busy} aria-busy={busy} aria-label="Share your wrapped card">
           {busy ? 'Working...' : 'Share image'}

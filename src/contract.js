@@ -5,7 +5,7 @@
 //                          onProgress({ step: string, done: number, total: number }) isteğe bağlı
 //                          Hata: throw new WrappedError(code, message)  code: 'NOT_FOUND' | 'RATE_LIMIT' | 'NETWORK' | 'INVALID_USERNAME'
 //                          RATE_LIMIT hatasında error.resetAt (Date) dolu olur.
-//   src/share/ShareDock.jsx -> export default function ShareDock({ wrapped, targetRef, storyRef, kind, onKind })  kind: 'story' | 'post'
+//   src/share/ShareDock.jsx -> export default function ShareDock({ wrapped, targetRef, storyRef, kind, onKind, roast, onRoast })  kind: 'story' | 'post'
 //                          targetRef: paylaşılacak kart DOM düğümünün React ref'i
 //   api/wrapped.js       -> Vercel fonksiyonu: GET /api/wrapped?u={login}&year={Y} ; GITHUB_TOKEN ile tek GraphQL isteği,
 //                          byHour ve messages DIŞINDAKİ her şeyi döndürür (byHour: null, messages: null). Token asla tarayıcıya gitmez.

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { confessions, gapQuip, longestGap } from '../engine/jokes.js';
 import Avatar from './Avatar.jsx';
 import Bars from './Bars.jsx';
 import { badgesFor } from '../engine/badges.js';
@@ -97,12 +98,14 @@ export function Weekdays({ w }) {
 
 export function Records({ w }) {
   const { busiestDay: b, streak: s } = w;
+  const gap = longestGap(w.calendar);
   return (
     <div className="body split">
       <div className="col"><Title>Longest streak and busiest day.</Title></div>
       <div className="col">
       {s.longest > 0 && <div className="stat"><span className="mega sm">{s.longest}</span><p>day streak{s.start ? `, ${dayLabel(s.start)} to ${dayLabel(s.end)}` : ''}</p></div>}
       {b && <div className="stat"><span className="mega sm">{b.count}</span><p>contributions on {dayLabel(b.date)}, your busiest day</p></div>}
+      {gap && gap.days >= 7 && <p className="sub">Longest break: {gap.days} days, {dayLabel(gap.start, 'short')} to {dayLabel(gap.end, 'short')}. {gapQuip(gap.days)}</p>}
       </div>
     </div>
   );
@@ -158,6 +161,7 @@ export function Messages({ w }) {
           {topWords.slice(0, 6).map((t, i) => <span key={t.word} style={{ fontSize: `${Math.max(1, 2.1 - i * 0.28)}rem` }}>{t.word}<sup>{t.count}</sup></span>)}
         </p>
       )}
+      {confessions(topWords).map((c) => <p className="sub" key={c}>{c}</p>)}
       </div>
       <div className="col">
       {shortest && <figure><figcaption>Shortest</figcaption><blockquote>{shortest}</blockquote></figure>}
@@ -216,20 +220,21 @@ export function Persona({ w, reduced }) {
 }
 
 export function Share({ w, cardRef, storyRef, onRefresh }) {
+  const [roast, setRoast] = useState(false);
   const [kind, setKind] = useState('story'); // 'story' 9:16 | 'post' 4:5; önizleme seçilen biçimi gösterir
   return (
     <div className="body split share">
       <div className="share-preview">
         {/* yakalanan kartlar ekran dışında sabit boyutta durur (PNG ekran boyutundan etkilenmez); görünen, küçültülmüş kopyadır */}
-        <div className="story-offscreen" aria-hidden="true"><SummaryCard w={w} ref={cardRef} /></div>
-        <div className={kind === 'story' ? 'story-thumb' : 'story-thumb post-thumb'}><SummaryCard w={w} variant={kind === 'story' ? 'story' : undefined} /></div>
+        <div className="story-offscreen" aria-hidden="true"><SummaryCard w={w} ref={cardRef} roast={roast} /></div>
+        <div className={kind === 'story' ? 'story-thumb' : 'story-thumb post-thumb'}><SummaryCard w={w} variant={kind === 'story' ? 'story' : undefined} roast={roast} /></div>
         <p className="hint">{kind === 'story' ? 'Story, 1080 x 1920' : 'Post, 4:5'}</p>
       </div>
       <div className="col share-side">
-      <div className="story-offscreen" aria-hidden="true"><SummaryCard w={w} ref={storyRef} variant="story" /></div>
+      <div className="story-offscreen" aria-hidden="true"><SummaryCard w={w} ref={storyRef} variant="story" roast={roast} /></div>
       <h2 className="wide-only">Share your year</h2>
       <p className="sub wide-only">Pick a format, then send the image or the link.</p>
-      <Boundary><Suspense fallback={null}><ShareDock wrapped={w} targetRef={cardRef} storyRef={storyRef} kind={kind} onKind={setKind} /></Suspense></Boundary>
+      <Boundary><Suspense fallback={null}><ShareDock wrapped={w} targetRef={cardRef} storyRef={storyRef} kind={kind} onKind={setKind} roast={roast} onRoast={setRoast} /></Suspense></Boundary>
       <div className="share-foot">
         <HowCalculated />
         <button type="button" className="link" onClick={onRefresh}>Refresh data</button>

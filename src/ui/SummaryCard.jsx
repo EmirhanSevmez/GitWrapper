@@ -1,11 +1,12 @@
 import { badgesFor } from '../engine/badges.js';
+import { ROASTS } from '../engine/jokes.js';
 import Avatar from './Avatar.jsx';
 import Heatmap from './Heatmap.jsx';
 import { dayLabel, fmt, hourLabel, peak, sum } from './stats.js';
 
 // Sabit kart; dış yazı tipi yok (sistem yazı tipi), yalnızca avatar uzaktan gelir.
 // variant 'post' = ekrandaki 4:5 kart; 'story' = ekran dışında 1080x1920 (9:16) paylaşım görseli.
-export default function SummaryCard({ w, ref, variant = 'post' }) {
+export default function SummaryCard({ w, ref, variant = 'post', roast = false }) {
   const story = variant === 'story';
   const top = w.languages[0];
   const repo = w.topRepos[0];
@@ -24,7 +25,7 @@ export default function SummaryCard({ w, ref, variant = 'post' }) {
       </div>
       <div>
         <p className="card-persona">{w.persona.title}</p>
-        {story && <p className="card-tag">{w.persona.tagline}</p>}
+        {(story || roast) && <p className="card-tag">{(roast && ROASTS[w.persona.id]) || w.persona.tagline}</p>}
       </div>
       <p className="card-big">{fmt(w.totals.commits)}<small> commits</small></p>
       <div className="card-map">
