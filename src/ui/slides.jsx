@@ -1,7 +1,9 @@
 import { lazy, Suspense } from 'react';
 import Avatar from './Avatar.jsx';
 import Bars from './Bars.jsx';
+import { badgesFor } from '../engine/badges.js';
 import Boundary from './Boundary.jsx';
+import Confetti from './Confetti.jsx';
 import Heatmap from './Heatmap.jsx';
 import SummaryCard from './SummaryCard.jsx';
 import { useCountUp } from './hooks.js';
@@ -174,7 +176,43 @@ function wink(w) {
   return '';
 }
 
-export function Persona({ w }) {
+export function Quiz({ quiz, picked, onPick, reduced }) {
+  const done = picked != null;
+  const right = done && picked === quiz.answer;
+  return (
+    <div className="body center-text">
+      <p className="eyebrow">Quick guess</p>
+      <h2 className="rise">{quiz.q}</h2>
+      <div className="quiz" role="group" aria-label="Answers">
+        {quiz.options.map((o, i) => (
+          <button type="button" key={o} disabled={done} className={!done ? '' : i === quiz.answer ? 'right' : i === picked ? 'wrong' : ''} onClick={() => onPick(i)}>{o}</button>
+        ))}
+      </div>
+      <p className="hint" aria-live="polite">{!done ? 'Pick one, or tap ahead to skip.' : right ? 'Nailed it.' : `Not quite. It was ${quiz.options[quiz.answer]}.`}</p>
+      {right && !reduced && <Confetti n={24} />}
+    </div>
+  );
+}
+
+export function Badges({ w, score }) {
+  const all = badgesFor(w);
+  return (
+    <div className="body">
+      <Title kicker="Achievements">{all.filter((b) => b.earned).length} of {all.length} badges unlocked.</Title>
+      <ul className="badges">
+        {all.map((b) => (
+          <li key={b.id} className={b.earned ? 'on' : ''}>
+            <span aria-hidden="true">{b.icon}</span><b>{b.name}</b><small>{b.desc}</small>
+            <span className="count">{b.earned ? 'unlocked' : 'locked'}</span>
+          </li>
+        ))}
+      </ul>
+      {score.total > 0 && <p className="hint">You guessed {score.right} of {score.total} right. {score.right === score.total ? 'You know yourself well.' : 'Your commit log knows you better than you do.'}</p>}
+    </div>
+  );
+}
+
+export function Persona({ w, reduced }) {
   const line = wink(w);
   return (
     <div className="body center-text">
@@ -183,6 +221,7 @@ export function Persona({ w }) {
       <p className="lead">{w.persona.tagline}</p>
       {w.persona.reasons.length > 0 && <ul className="reasons">{w.persona.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
       {line && <p className="hint">{line}</p>}
+      {!reduced && <Confetti />}
     </div>
   );
 }

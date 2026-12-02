@@ -20,6 +20,7 @@ Type a GitHub username and get that user's year on GitHub as a set of story slid
 - Loudest month, weekday split, commit hours, longest streak and busiest day.
 - Top languages and top repositories, and commit-message habits (most used words, shortest and longest message).
 - A deterministic "developer persona" with the data that earned it.
+- A guessing game between slides (time of day, weekday, top language) with a score, achievement badges unlocked by fixed rules, and confetti.
 - Shareable summary card as a PNG in two formats: Story 9:16 (1080x1920, the default) or Post 4:5. Native share sheet, PNG download, link copy, X and LinkedIn links. Deep link: `?u=<login>&year=<year>`.
 - Year picker (last year is the default in January), a "How is this calculated?" note and a "Refresh data" button that skips the browser cache.
 - Dedicated screens for quiet years, missing commit times and rate limits.

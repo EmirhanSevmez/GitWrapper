@@ -16,6 +16,19 @@ export default function Story({ wrapped, onExit, onRefresh }) {
   const hold = useRef({ timer: 0, held: false });
   const cardRef = useRef(null);
   const storyRef = useRef(null);
+  const [answers, setAnswers] = useState({}); // tahmin oyunu: { slaytId: seçilen şık }
+
+  const quiz = useMemo(() => SLIDES[index].quiz?.(wrapped), [SLIDES, index, wrapped]);
+  const score = useMemo(() => {
+    const done = SLIDES.filter((s) => s.quiz && answers[s.id] != null);
+    return { total: done.length, right: done.filter((s) => s.quiz(wrapped).answer === answers[s.id]).length };
+  }, [SLIDES, answers, wrapped]);
+  // Cevaptan sonra kısa bir bekleme, sonra ilerle; kullanıcı o arada kendi geçtiyse dokunma.
+  const pick = (i) => {
+    const at = index;
+    setAnswers((a) => ({ ...a, [SLIDES[at].id]: i }));
+    setTimeout(() => setIndex((cur) => (cur === at ? Math.min(LAST, cur + 1) : cur)), 1400);
+  };
 
   const go = useCallback((d) => setIndex((i) => Math.min(LAST, Math.max(0, i + d))), [LAST]);
 
@@ -90,7 +103,7 @@ export default function Story({ wrapped, onExit, onRefresh }) {
           </div>
         </header>
         <div className="slide" key={index} role="group" aria-roledescription="slide" aria-label={SLIDES[index].title} onPointerDown={down} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
-          <C w={wrapped} reduced={reduced} cardRef={cardRef} storyRef={storyRef} onRefresh={onRefresh} />
+          <C w={wrapped} reduced={reduced} cardRef={cardRef} storyRef={storyRef} onRefresh={onRefresh} quiz={quiz} picked={answers[SLIDES[index].id]} onPick={pick} score={score} />
         </div>
       </section>
       <button className="nav" onClick={() => go(1)} aria-disabled={index === LAST} aria-label="Next slide">›</button>
