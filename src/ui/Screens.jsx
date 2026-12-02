@@ -1,5 +1,9 @@
 import { useState } from 'react';
+import { mockWrapped } from '../contract.js';
+import SummaryCard from './SummaryCard.jsx';
 import { useNow } from './hooks.js';
+
+const EXAMPLES = ['torvalds', 'gaearon', 'sindresorhus'];
 
 const WAIT = [
   'Teaching the hamsters to count commits',
@@ -30,6 +34,7 @@ export function Home({ initialUser, initialYear, years, onSubmit }) {
   const clean = user.trim().replace(/^@/, '');
   return (
     <main className="screen home">
+      <div className="col">
       <p className="eyebrow">GitWrapped</p>
       <h1>Your GitHub year,<br />told like a story.</h1>
       <p className="sub">Type a username. Get slides. No login, no token, no judgment (some judgment).</p>
@@ -45,7 +50,14 @@ export function Home({ initialUser, initialYear, years, onSubmit }) {
         </select>
         <button className="primary" type="submit" disabled={!clean}>Show my year</button>
       </form>
+      <p className="hint examples">Or try{EXAMPLES.map((n) => <button type="button" className="chip" key={n} onClick={() => onSubmit(n, year)}>@{n}</button>)}</p>
       <HowCalculated />
+      <p className="hint"><a href="https://github.com/EmirhanSevmez/GitWrapper" target="_blank" rel="noopener noreferrer">Open source on GitHub</a></p>
+      </div>
+      <div className="preview" aria-hidden="true">
+        <SummaryCard w={mockWrapped} />
+        <p className="hint">Sample card</p>
+      </div>
     </main>
   );
 }

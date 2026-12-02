@@ -53,8 +53,10 @@ export function Calendar({ w }) {
     <div className="body">
       <Title kicker="Your year at a glance">{active} days with contributions, {past.length - active} without.</Title>
       <Heatmap calendar={w.calendar} label={`Contribution heatmap for ${w.year}`} />
-      <p className="lead">{MONTHS[m]} was your loudest month with {fmt(w.byMonth[m])} contributions.</p>
-      <Bars values={w.byMonth} labels={MONTHS.map((x) => x[0])} names={MONTHS} highlight={m} label="Contributions per month" />
+      <div className="split">
+        <p className="lead">{MONTHS[m]} was your loudest month with {fmt(w.byMonth[m])} contributions.</p>
+        <Bars values={w.byMonth} labels={MONTHS.map((x) => x[0])} names={MONTHS} highlight={m} label="Contributions per month" />
+      </div>
     </div>
   );
 }
@@ -64,11 +66,15 @@ export function Hours({ w }) {
   const part = dayPart(w.byHour);
   const quip = { night: 'Sleep is a rumor.', morning: 'Coffee first, bugs second.', afternoon: 'Peak post-lunch productivity.', evening: 'You code once the world calms down.' }[part.id];
   return (
-    <div className="body">
-      <Title kicker="Time of day">You committed most around {hourLabel(h)}.</Title>
-      <Bars values={w.byHour} labels={w.byHour.map((_, i) => String(i))} names={w.byHour.map((_, i) => hourLabel(i))} highlight={h} labelEvery={6} label="Commits per hour of day" />
-      <p className="lead">{part.share}% of your commits landed in the {part.label}. {quip}</p>
-      <Sample w={w} />
+    <div className="body split">
+      <div className="col">
+        <Title kicker="Time of day">You committed most around {hourLabel(h)}.</Title>
+        <p className="lead">{part.share}% of your commits landed in the {part.label}. {quip}</p>
+      </div>
+      <div className="col">
+        <Bars values={w.byHour} labels={w.byHour.map((_, i) => String(i))} names={w.byHour.map((_, i) => hourLabel(i))} highlight={h} labelEvery={6} label="Commits per hour of day" />
+        <Sample w={w} />
+      </div>
     </div>
   );
 }
@@ -77,10 +83,12 @@ export function Weekdays({ w }) {
   const d = peak(w.byWeekday);
   const weekend = pct(w.byWeekday[0] + w.byWeekday[6], sum(w.byWeekday));
   return (
-    <div className="body">
-      <Title kicker="Day of the week">{WEEKDAYS[d]} was your day.</Title>
+    <div className="body split">
+      <div className="col">
+        <Title kicker="Day of the week">{WEEKDAYS[d]} was your day.</Title>
+        <p className="lead">{weekend}% of your contributions happened on weekends. {weekend > 30 ? 'Weekends are just weekdays with fewer meetings.' : 'Healthy boundaries, impressive.'}</p>
+      </div>
       <Bars values={w.byWeekday} labels={WEEKDAYS.map((x) => x.slice(0, 3))} names={WEEKDAYS} highlight={d} label="Contributions per weekday" />
-      <p className="lead">{weekend}% of your contributions happened on weekends. {weekend > 30 ? 'Weekends are just weekdays with fewer meetings.' : 'Healthy boundaries, impressive.'}</p>
     </div>
   );
 }
@@ -88,10 +96,12 @@ export function Weekdays({ w }) {
 export function Records({ w }) {
   const { busiestDay: b, streak: s } = w;
   return (
-    <div className="body">
-      <Title kicker="Personal records">The streak and the spike.</Title>
+    <div className="body split">
+      <div className="col"><Title kicker="Personal records">The streak and the spike.</Title></div>
+      <div className="col">
       {s.longest > 0 && <div className="stat rise"><span className="mega sm">{s.longest}</span><p>day streak{s.start ? `, ${dayLabel(s.start)} to ${dayLabel(s.end)}` : ''}</p></div>}
       {b && <div className="stat rise"><span className="mega sm">{b.count}</span><p>contributions on {dayLabel(b.date)}, your busiest day</p></div>}
+      </div>
     </div>
   );
 }
@@ -99,10 +109,12 @@ export function Records({ w }) {
 export function Languages({ w }) {
   const top = w.languages[0];
   return (
-    <div className="body">
-      <Title kicker="Languages">{top.name} ran the show.</Title>
-      <div className="stack" role="img" aria-label="Language share">
-        {w.languages.map((l) => <span key={l.name} style={{ width: `${l.share * 100}%`, background: l.color || '#888' }} />)}
+    <div className="body split">
+      <div className="col">
+        <Title kicker="Languages">{top.name} ran the show.</Title>
+        <div className="stack" role="img" aria-label="Language share">
+          {w.languages.map((l) => <span key={l.name} style={{ width: `${l.share * 100}%`, background: l.color || '#888' }} />)}
+        </div>
       </div>
       <ul className="list">
         {w.languages.map((l) => (
@@ -115,8 +127,11 @@ export function Languages({ w }) {
 
 export function Repos({ w }) {
   return (
-    <div className="body">
-      <Title kicker="Where the time went">Your most loved repos.</Title>
+    <div className="body split">
+      <div className="col">
+        <Title kicker="Where the time went">Your most loved repos.</Title>
+        <p className="hint">Ranked by commits this year.</p>
+      </div>
       <ol className="list repos">
         {w.topRepos.map((r, i) => (
           <li key={r.fullName}>
@@ -126,7 +141,6 @@ export function Repos({ w }) {
           </li>
         ))}
       </ol>
-      <p className="hint">commits per repo</p>
     </div>
   );
 }
@@ -134,16 +148,20 @@ export function Repos({ w }) {
 export function Messages({ w }) {
   const { shortest, longest, topWords } = w.messages;
   return (
-    <div className="body">
+    <div className="body split">
+      <div className="col">
       <Title kicker="Commit messages">What you said to git.</Title>
       {topWords.length > 0 && (
         <p className="words" aria-label="Most used words">
           {topWords.slice(0, 6).map((t, i) => <span key={t.word} style={{ fontSize: `${Math.max(1, 2.1 - i * 0.28)}rem` }}>{t.word}<sup>{t.count}</sup></span>)}
         </p>
       )}
+      </div>
+      <div className="col">
       {shortest && <figure><figcaption>Shortest</figcaption><blockquote>{shortest}</blockquote></figure>}
       {longest && <figure><figcaption>Longest</figcaption><blockquote className="clip">{longest}</blockquote></figure>}
       <Sample w={w} />
+      </div>
     </div>
   );
 }
@@ -171,14 +189,16 @@ export function Persona({ w }) {
 
 export function Share({ w, cardRef, storyRef, onRefresh }) {
   return (
-    <div className="body">
+    <div className="body split share">
       <SummaryCard w={w} ref={cardRef} />
+      <div className="col">
       <div className="story-offscreen" aria-hidden="true"><SummaryCard w={w} ref={storyRef} variant="story" /></div>
       <Boundary><Suspense fallback={null}><ShareDock wrapped={w} targetRef={cardRef} storyRef={storyRef} /></Suspense></Boundary>
       <div className="row">
         <button type="button" className="ghost" onClick={onRefresh}>Refresh data</button>
       </div>
       <HowCalculated />
+      </div>
     </div>
   );
 }
