@@ -27,6 +27,7 @@ details li { margin-top: 4px; }
 .preview { display: none; }
 .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .chip { padding: 8px 12px; border-radius: 99px; border: 1px solid var(--line); background: rgba(255,255,255,.07); color: var(--fg); font-size: .85rem; }
+.lang { position: fixed; top: 14px; right: 16px; z-index: 2; cursor: pointer; }
 .chip:hover { border-color: var(--accent); }
 .screen.center { align-items: center; text-align: center; }
 .eyebrow { font-weight: 600; font-size: .95rem; color: var(--accent); }

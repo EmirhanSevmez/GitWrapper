@@ -4,6 +4,9 @@ import { mockWrapped as w } from '../src/contract.js';
 import { badgesFor } from '../src/engine/badges.js';
 import { confessions, longestGap, ROASTS } from '../src/engine/jokes.js';
 import { pickPersona } from '../src/engine/persona.js';
+import tr from '../src/i18n/tr.js';
+import en from '../src/i18n/en.js';
+import { badgesFor as badgesIn } from '../src/engine/badges.js';
 import { hoursQuiz, languageQuiz, weekdayQuiz } from '../src/ui/quiz.js';
 
 const earned = (x) => badgesFor(x).filter((b) => b.earned).map((b) => b.id);
@@ -36,4 +39,17 @@ test('jokes: gap, confessions, roasts', () => {
   assert.equal(confessions([{ word: 'Fix', count: 3 }, { word: 'auth', count: 9 }, { word: 'wip', count: 1 }]).length, 1);
   assert.ok(ROASTS[pickPersona(w).id]);
   assert.equal(Object.keys(ROASTS).length, 10);
+});
+
+// İki sözlük aynı anahtarlara sahip olmalı; Türkçe çıktılar çalışmalı.
+const shape = (o) => (typeof o === 'object' && o && !Array.isArray(o) ? Object.keys(o).sort().map((k) => [k, shape(o[k])]) : Array.isArray(o) ? o.length : typeof o);
+test('i18n: tr mirrors en and produces localized output', () => {
+  const strip = ({ loading, ...rest }) => ({ ...rest, loading: { ...loading, steps: 0 } }); // steps yalnızca tr'de dolu
+  assert.deepEqual(shape(strip(tr)), shape(strip(en)));
+  const p = pickPersona(w, tr);
+  assert.equal(p.id, pickPersona(w).id);
+  assert.ok(p.reasons.length >= 2 && p.reasons.every((r) => /\d/.test(r)));
+  assert.equal(badgesIn(w, tr)[0].name, 'Yüzbaşı');
+  assert.equal(weekdayQuiz(w, tr).options[weekdayQuiz(w, tr).answer], tr.weekdays[en.weekdays.indexOf(weekdayQuiz(w).options[weekdayQuiz(w).answer])]);
+  assert.match(confessions([{ word: 'fix', count: 3 }], tr)[0], /3 kez/);
 });

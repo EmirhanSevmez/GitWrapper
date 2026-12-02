@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Failure, Home, Loading } from './ui/Screens.jsx';
+import { Failure, Home, LangSwitch, Loading } from './ui/Screens.jsx';
 import Story from './ui/Story.jsx';
 import { forget, loadWrapped } from './ui/load.js';
 
@@ -69,6 +69,7 @@ export default function App() {
 
   return (
     <>
+      {view !== 'story' && <LangSwitch />}
       {view === 'home' && <Home initialUser={query.user} initialYear={query.year} years={YEARS} onSubmit={start} />}
       {view === 'loading' && <Loading progress={progress} user={query.user} onCancel={back} />}
       {view === 'error' && <Failure error={error} onRetry={() => start(query.user, query.year)} onBack={back} />}

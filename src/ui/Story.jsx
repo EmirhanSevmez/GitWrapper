@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useT } from '../i18n/index.js';
 import { deckFor } from './deck.js';
 import { useReducedMotion } from './hooks.js';
 
@@ -6,6 +7,7 @@ const INTERACTIVE = 'a,button,input,select,textarea,details';
 const dev = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null; // yalnızca geliştirmede: ?slide=N&paused=1 (ekran görüntüsü için)
 
 export default function Story({ wrapped, onExit, onRefresh }) {
+  const t = useT();
   const SLIDES = useMemo(() => deckFor(wrapped), [wrapped]);
   const LAST = SLIDES.length - 1;
   const reduced = useReducedMotion();
@@ -18,11 +20,11 @@ export default function Story({ wrapped, onExit, onRefresh }) {
   const storyRef = useRef(null);
   const [answers, setAnswers] = useState({}); // tahmin oyunu: { slaytId: seçilen şık }
 
-  const quiz = useMemo(() => SLIDES[index].quiz?.(wrapped), [SLIDES, index, wrapped]);
+  const quiz = useMemo(() => SLIDES[index].quiz?.(wrapped, t), [SLIDES, index, wrapped, t]);
   const score = useMemo(() => {
     const done = SLIDES.filter((s) => s.quiz && answers[s.id] != null);
-    return { total: done.length, right: done.filter((s) => s.quiz(wrapped).answer === answers[s.id]).length };
-  }, [SLIDES, answers, wrapped]);
+    return { total: done.length, right: done.filter((s) => s.quiz(wrapped, t).answer === answers[s.id]).length };
+  }, [SLIDES, answers, wrapped, t]);
   // Cevaptan sonra kısa bir bekleme, sonra ilerle; kullanıcı o arada kendi geçtiyse dokunma.
   const pick = (i) => {
     const at = index;
@@ -85,8 +87,8 @@ export default function Story({ wrapped, onExit, onRefresh }) {
   const { C, tone } = SLIDES[index];
   return (
     <div className="story-wrap">
-      <button className="nav" onClick={() => go(-1)} aria-disabled={index === 0} aria-label="Previous slide">‹</button>
-      <section className="stage" data-tone={tone} aria-roledescription="carousel" aria-label={`${wrapped.user.login}'s ${wrapped.year} in code`}>
+      <button className="nav" onClick={() => go(-1)} aria-disabled={index === 0} aria-label={t.story.prev}>‹</button>
+      <section className="stage" data-tone={tone} aria-roledescription="carousel" aria-label={t.story.aria(wrapped.user.login, wrapped.year)}>
         <header className="top">
           <ol className="progress" aria-hidden="true">
             {SLIDES.map((s, i) => (
@@ -95,18 +97,18 @@ export default function Story({ wrapped, onExit, onRefresh }) {
           </ol>
           <div className="top-row">
             <span className="who">@{wrapped.user.login}</span>
-            <span className="count" aria-live="polite">Slide {index + 1} of {SLIDES.length}: {SLIDES[index].title}</span>
+            <span className="count" aria-live="polite">{t.story.slide(index + 1, SLIDES.length, t.titles[SLIDES[index].id])}</span>
             {!reduced && SLIDES[index].ms > 0 && (
-              <button className="icon" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Resume' : 'Pause'}>{paused ? '▶' : '❚❚'}</button>
+              <button className="icon" onClick={() => setPaused((p) => !p)} aria-label={paused ? t.story.resume : t.story.pause}>{paused ? '▶' : '❚❚'}</button>
             )}
-            <button className="icon" onClick={onExit} aria-label="Close and start over">✕</button>
+            <button className="icon" onClick={onExit} aria-label={t.story.close}>✕</button>
           </div>
         </header>
-        <div className="slide" key={index} role="group" aria-roledescription="slide" aria-label={SLIDES[index].title} onPointerDown={down} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
+        <div className="slide" key={index} role="group" aria-roledescription="slide" aria-label={t.titles[SLIDES[index].id]} onPointerDown={down} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
           <C w={wrapped} reduced={reduced} cardRef={cardRef} storyRef={storyRef} onRefresh={onRefresh} quiz={quiz} picked={answers[SLIDES[index].id]} onPick={pick} score={score} />
         </div>
       </section>
-      <button className="nav" onClick={() => go(1)} aria-disabled={index === LAST} aria-label="Next slide">›</button>
+      <button className="nav" onClick={() => go(1)} aria-disabled={index === LAST} aria-label={t.story.next}>›</button>
     </div>
   );
 }

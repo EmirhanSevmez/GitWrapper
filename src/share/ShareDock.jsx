@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { personaFor } from '../engine/persona.js';
+import { useT } from '../i18n/index.js';
+import { fmt } from '../ui/stats.js';
 import './share.css';
 
 async function renderPng(node) {
@@ -10,10 +13,11 @@ async function renderPng(node) {
   return blob;
 }
 
-const IMG_ERR = 'Could not create the image. Please try again.';
 const fail = (msg) => Object.assign(new Error(msg), { shown: true });
 
 export default function ShareDock({ wrapped, targetRef, storyRef, kind, onKind, roast, onRoast }) {
+  const t = useT();
+  const s = t.share;
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const cache = useRef({}); // PNG önceden üretilir: Safari paylaşımı, tıklamadan sonra uzun beklemeyi kullanıcı hareketi saymaz
@@ -21,18 +25,18 @@ export default function ShareDock({ wrapped, targetRef, storyRef, kind, onKind, 
   const fileName = `github-wrapped-${year}-${user.login}-${kind}.png`;
   const url = `${location.origin}${location.pathname}?u=${encodeURIComponent(user.login)}&year=${year}`;
   const facts = [
-    `${new Intl.NumberFormat('en-US').format(wrapped.totals.commits)} commits`,
-    wrapped.streak.longest > 1 && `a ${wrapped.streak.longest}-day streak`,
-    wrapped.languages[0] && `mostly ${wrapped.languages[0].name}`,
+    s.facts.commits(fmt(wrapped.totals.commits)),
+    wrapped.streak.longest > 1 && s.facts.streak(wrapped.streak.longest),
+    wrapped.languages[0] && s.facts.lang(wrapped.languages[0].name),
   ].filter(Boolean).join(', ');
-  const text = `My ${year} on GitHub: ${wrapped.persona.title}. ${facts}.`;
+  const text = s.text(year, personaFor(wrapped, t).title, facts);
 
-  const key = `${kind}${roast ? '-roast' : ''}`;
+  const key = `${t.id}-${kind}${roast ? '-roast' : ''}`;
   const png = () => (cache.current[key] ??= (async () => {
     const node = (kind === 'story' ? storyRef : targetRef)?.current;
     if (!node) throw new Error('no target');
     return renderPng(node);
-  })().catch(() => { delete cache.current[key]; throw fail(IMG_ERR); }));
+  })().catch(() => { delete cache.current[key]; throw fail(s.imgErr); }));
 
   // Slayt animasyonu bitince (0.5 sn) ve biçim değişince seçili kartı hazırla.
   useEffect(() => {
@@ -70,39 +74,39 @@ export default function ShareDock({ wrapped, targetRef, storyRef, kind, onKind, 
       return '';
     }
     download(b);
-    return 'Image downloaded.';
-  }, 'Sharing failed. Try "Download image" instead.');
+    return s.downloaded;
+  }, s.shareErr);
 
   const save = run(async () => {
     download(await png());
-    return 'Image downloaded.';
-  }, IMG_ERR);
+    return s.downloaded;
+  }, s.imgErr);
 
   const copy = run(async () => {
     await navigator.clipboard.writeText(url);
-    return 'Link copied.';
-  }, 'Could not copy the link. Copy it from the address bar instead.');
+    return s.copied;
+  }, s.copyErr);
 
   const tweet = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
   const linkedin = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
 
   return (
     <div className="share-dock">
-      <div className="share-dock__fmt" role="group" aria-label="Image format">
-        <button type="button" aria-pressed={kind === 'story'} onClick={() => onKind('story')}>Story<small>9:16</small></button>
-        <button type="button" aria-pressed={kind === 'post'} onClick={() => onKind('post')}>Post<small>4:5</small></button>
+      <div className="share-dock__fmt" role="group" aria-label={s.fmtAria}>
+        <button type="button" aria-pressed={kind === 'story'} onClick={() => onKind('story')}>{s.fmtStory}<small>9:16</small></button>
+        <button type="button" aria-pressed={kind === 'post'} onClick={() => onKind('post')}>{s.fmtPost}<small>4:5</small></button>
       </div>
-      <label className="share-dock__roast"><input type="checkbox" checked={roast} onChange={(e) => onRoast(e.target.checked)} />Roast mode<small>a less flattering card</small></label>
+      <label className="share-dock__roast"><input type="checkbox" checked={roast} onChange={(e) => onRoast(e.target.checked)} />{s.roast}<small>{s.roastHint}</small></label>
       <div className="share-dock__main">
-        <button type="button" className="share-dock__go" onClick={share} disabled={busy} aria-busy={busy} aria-label="Share your wrapped card">
-          {busy ? 'Working...' : 'Share image'}
+        <button type="button" className="share-dock__go" onClick={share} disabled={busy} aria-busy={busy} aria-label={s.goAria}>
+          {busy ? s.working : s.go}
         </button>
-        <button type="button" onClick={save} disabled={busy} aria-label="Download your wrapped card as PNG">Download</button>
+        <button type="button" onClick={save} disabled={busy} aria-label={s.downloadAria}>{s.download}</button>
       </div>
       <div className="share-dock__links">
-        <button type="button" onClick={copy} disabled={busy} aria-label="Copy link to your wrapped">Copy link</button>
-        <a href={tweet} target="_blank" rel="noopener noreferrer" aria-label="Share on X (Twitter)">Post on X</a>
-        <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">LinkedIn</a>
+        <button type="button" onClick={copy} disabled={busy} >{s.copy}</button>
+        <a href={tweet} target="_blank" rel="noopener noreferrer" >{s.x}</a>
+        <a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
       </div>
       <p className="share-dock__msg" role="status">{msg}</p>
     </div>

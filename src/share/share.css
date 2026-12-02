@@ -20,7 +20,7 @@
 .share-dock__main .share-dock__go:not(:disabled):hover { background: var(--accent); filter: brightness(1.1); }
 
 .share-dock__links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.share-dock__links > * { padding: 10px 6px; border-radius: 10px; font-size: .88rem; background: rgba(255,255,255,.06); }
+.share-dock__links > * { padding: 10px 2px; border-radius: 10px; font-size: .84rem; white-space: nowrap; background: rgba(255,255,255,.06); }
 .share-dock__links > *:not(:disabled):hover { background: rgba(255,255,255,.13); }
 
 .share-dock__msg { margin: 0; text-align: center; min-height: 1.2em; font-size: .85rem; color: var(--muted); }
