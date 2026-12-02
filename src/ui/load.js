@@ -1,6 +1,6 @@
 import { getWrapped } from '../data/index.js';
 
-/** Tarayıcı önbelleğindeki (localStorage) bu kullanıcı+yıl kaydını siler. Anahtar biçimi src/data/index.js'teki `wrapped:v2:{yıl}:{login}`. */
+/** Tarayıcı önbelleğindeki (localStorage) bu kullanıcı+yıl kaydını siler. Anahtar biçimi src/data/index.js'teki `wrapped:v3:{yıl}:{login}`. */
 export function forget(login, year) {
   try {
     const tail = `:${year}:${login.toLowerCase()}`;

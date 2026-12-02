@@ -80,7 +80,7 @@ test('getWrapped: cache is used when well-formed and ignored when malformed', as
     await getWrapped('Bob', 2026); // önbellekten
     assert.equal(calls.length, 2);
     const key = Object.keys(mem)[0];
-    assert.ok(key.startsWith('wrapped:v2:'));
+    assert.ok(key.startsWith('wrapped:v3:'));
     mem[key] = JSON.stringify({ t: Date.now(), data: { year: '2026', user: {}, calendar: 1 } });
     await getWrapped('bob', 2026);
     assert.equal(calls.length, 4);

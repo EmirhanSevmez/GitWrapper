@@ -37,7 +37,7 @@ async function fetchCore(username, year) {
 
 export async function getWrapped(username, year, onProgress = () => {}) {
   if (!isValidUsername(username)) throw new WrappedError('INVALID_USERNAME', 'That does not look like a GitHub username');
-  const key = `wrapped:v2:${year}:${username.toLowerCase()}`;
+  const key = `wrapped:v3:${year}:${username.toLowerCase()}`;
   const cached = readCache(key);
   if (cached) return cached;
 
