@@ -59,23 +59,9 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- hikâye ---------- */
 @property --gx { syntax: '<percentage>'; inherits: true; initial-value: 20%; } /* ışığın yatay yeri: slayttan slayta kayar */
-/* arka plan: katkı karelerinden şerit (Backdrop.jsx). İmleç yakınında parlar, uzakta soluk kalır. */
-.backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.bd-plane { position: absolute; inset: 0; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Crect x='3' y='3' width='16' height='16' rx='3'/%3E%3C/svg%3E") 0 0 / 22px 22px repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Crect x='3' y='3' width='16' height='16' rx='3'/%3E%3C/svg%3E") 0 0 / 22px 22px repeat; }
-.bd-ambient, .bd-spot { position: absolute; inset: 0; transition: opacity .6s ease; }
-.bd-ambient { inset: -12%; opacity: .2; animation: bd-drift 18s ease-in-out infinite alternate;
-  background: radial-gradient(58% 42% at var(--gx) 16%, var(--accent), transparent 72%), radial-gradient(55% 40% at calc(100% - var(--gx)) 94%, var(--accent), transparent 72%);
-  -webkit-mask-image: radial-gradient(66% 52% at 50% 48%, rgba(0,0,0,.1), #000 88%); mask-image: radial-gradient(66% 52% at 50% 48%, rgba(0,0,0,.1), #000 88%); } /* ortadaki yazı alanında silikleşir */
-.bd-spot { opacity: .3; background: radial-gradient(circle 155px at var(--mx, -99%) var(--my, -99%), color-mix(in srgb, var(--accent) 82%, #fff), var(--accent) 34%, transparent 72%); }
-.backdrop[data-calm] .bd-ambient { opacity: .07; }
-.backdrop[data-calm] .bd-spot { opacity: .12; }
-@keyframes bd-drift { from { transform: translate3d(-14px, -10px, 0); } to { transform: translate3d(14px, 10px, 0); } }
-.bd-cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(48, 1fr); align-items: end; gap: 2px; padding: 0 3px 3px; }
-.backdrop span { display: grid; gap: 2px; color: var(--accent); transition: color .6s ease; animation: bob 7s ease-in-out infinite; animation-delay: calc(var(--i) * -160ms); }
-.backdrop i { aspect-ratio: 1; border-radius: 2px; background: currentColor; opacity: .06; transition: opacity .5s ease calc(var(--i) * 10ms); }
-.backdrop i.on { opacity: .38; }
-@keyframes bob { 50% { transform: translateY(-3px); } }
-@media (max-width: 899px) { .bd-cols { grid-template-columns: repeat(24, 1fr); } .backdrop span:nth-child(even) { display: none; } } /* dar ekranda kareler toz gibi kalmasın */
+/* arka plan boş kalır; yalnızca imlecin çevresinde katkı kareleri yanar (--mx/--my'yi Story ayarlar) */
+.backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .22; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Crect x='3' y='3' width='16' height='16' rx='3'/%3E%3C/svg%3E") 0 0 / 22px 22px repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Crect x='3' y='3' width='16' height='16' rx='3'/%3E%3C/svg%3E") 0 0 / 22px 22px repeat;
+  background: radial-gradient(circle 140px at var(--mx, -99%) var(--my, -99%), var(--accent), transparent 72%); }
 .slide { position: relative; z-index: 1; }
 .story-wrap { display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; }
 .stage { position: relative; width: min(100vw, 440px); height: min(100dvh, 820px); overflow: hidden; display: flex; flex-direction: column;
@@ -294,6 +280,5 @@ blockquote.clip { display: -webkit-box; -webkit-line-clamp: 5; line-clamp: 5; -w
 @keyframes grow { from { transform: scaleY(0); } }
 @keyframes fall { to { transform: translateY(110dvh) rotate(720deg); opacity: .2; } }
 @media (prefers-reduced-motion: reduce) {
-  .backdrop span, .bd-ambient { animation: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
