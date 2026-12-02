@@ -6,11 +6,10 @@ import { useNow } from './hooks.js';
 const EXAMPLES = ['torvalds', 'gaearon', 'sindresorhus'];
 
 const WAIT = [
-  'Teaching the hamsters to count commits',
-  'Asking git who broke main',
-  'Counting semicolons you did not need',
-  'Judging your commit messages (gently)',
-  'Rebasing the universe',
+  'Running git blame on your year',
+  'Counting the commits that just say "fix"',
+  'Checking who pushed on a Friday',
+  'Reading commit messages you forgot you wrote',
 ];
 
 export function HowCalculated() {
@@ -37,7 +36,7 @@ export function Home({ initialUser, initialYear, years, onSubmit }) {
       <div className="col">
       <p className="eyebrow">GitWrapped</p>
       <h1>Your GitHub year,<br />told like a story.</h1>
-      <p className="sub">Type a username. Get slides. No login, no token, no judgment (some judgment).</p>
+      <p className="sub">Enter a GitHub username and see the year in commits, streaks, languages and questionable commit messages.</p>
       <form onSubmit={(e) => { e.preventDefault(); if (clean) onSubmit(clean, year); }}>
         <label htmlFor="u">GitHub username</label>
         <div className="field">
@@ -64,12 +63,12 @@ export function Home({ initialUser, initialYear, years, onSubmit }) {
 
 export function Loading({ progress, user, onCancel }) {
   const { step, done, total } = progress;
-  const ratio = total ? Math.min(1, done / total) : 0;
   const joke = WAIT[Math.floor(done) % WAIT.length];
+  const ratio = total ? Math.min(1, done / total) : 0;
   return (
     <main className="screen center" aria-busy="true">
       <div className="spinner" aria-hidden="true" />
-      <h2>Digging through {user}&apos;s commits</h2>
+      <h2>Loading {user}&apos;s year</h2>
       <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(ratio * 100)} aria-label="Loading progress">
         <span style={{ width: `${Math.max(6, ratio * 100)}%` }} />
       </div>
@@ -81,14 +80,14 @@ export function Loading({ progress, user, onCancel }) {
 }
 
 const COPY = {
-  NOT_FOUND: ['Ghost user', 'GitHub has never heard of that username. Check the spelling and try again.'],
-  INVALID_USERNAME: ['That is not a username', 'GitHub usernames use letters, numbers and single hyphens only.'],
-  NETWORK: ['The internet blinked', 'We could not reach the server or GitHub. Check your connection and retry.'],
-  RATE_LIMIT: ['Too many people are unwrapping right now', 'The shared GitHub quota is used up for the moment. Please try again in a little while.'],
+  NOT_FOUND: ['No such user', 'GitHub has no account with that username. Typos happen, check the spelling.'],
+  INVALID_USERNAME: ['Invalid username', 'GitHub usernames contain only letters, numbers and single hyphens.'],
+  NETWORK: ['Could not load the data', 'The server or GitHub did not respond. Check your connection and try again.'],
+  RATE_LIMIT: ['GitHub asked us to slow down', 'This site has used up its GitHub request limit for now. Try again in a few minutes.'],
 };
 
 export function Failure({ error, onRetry, onBack }) {
-  const [title, text] = COPY[error.code] || ['Something broke', 'Unexpected error. Please try again.'];
+  const [title, text] = COPY[error.code] || ['Something went wrong', 'Unexpected error. Try again.'];
   const now = useNow();
   const left = error.resetAt ? Math.max(0, Math.ceil((error.resetAt.getTime() - now) / 1000)) : 0;
   return (

@@ -5,7 +5,7 @@
 //                          onProgress({ step: string, done: number, total: number }) isteğe bağlı
 //                          Hata: throw new WrappedError(code, message)  code: 'NOT_FOUND' | 'RATE_LIMIT' | 'NETWORK' | 'INVALID_USERNAME'
 //                          RATE_LIMIT hatasında error.resetAt (Date) dolu olur.
-//   src/share/ShareDock.jsx -> export default function ShareDock({ wrapped, targetRef })
+//   src/share/ShareDock.jsx -> export default function ShareDock({ wrapped, targetRef, storyRef, kind, onKind })  kind: 'story' | 'post'
 //                          targetRef: paylaşılacak kart DOM düğümünün React ref'i
 //   api/wrapped.js       -> Vercel fonksiyonu: GET /api/wrapped?u={login}&year={Y} ; GITHUB_TOKEN ile tek GraphQL isteği,
 //                          byHour ve messages DIŞINDAKİ her şeyi döndürür (byHour: null, messages: null). Token asla tarayıcıya gitmez.
@@ -73,5 +73,5 @@ export const mockWrapped = {
     { name: 'dotfiles', fullName: 'octocat/dotfiles', url: 'https://github.com/octocat/dotfiles', commits: 97, stars: 18, language: 'Python' },
   ],
   messages: { shortest: 'fix', longest: 'refactor the whole auth flow because the previous approach kept leaking sessions on logout', topWords: [{ word: 'fix', count: 143 }, { word: 'update', count: 88 }, { word: 'wip', count: 41 }] },
-  persona: { id: 'night-owl', title: 'Night Owl', tagline: 'Your best code ships after the sun gives up.', reasons: ['41% of commits after 20:00', 'Busiest hour: 21:00', '23-day streak in September'] },
+  persona: { id: 'night-owl', title: 'Night Owl', tagline: 'Your best work ships long after everyone else has logged off.', reasons: ['41% of commits after 20:00', 'Busiest hour: 21:00', '23-day streak in September'] },
 };

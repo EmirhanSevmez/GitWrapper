@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import Avatar from './Avatar.jsx';
 import Bars from './Bars.jsx';
 import { badgesFor } from '../engine/badges.js';
@@ -12,7 +12,7 @@ import { MONTHS, WEEKDAYS, dayLabel, dayPart, fmt, hourLabel, isQuiet, pct, peak
 
 const ShareDock = lazy(() => import('../share/ShareDock.jsx'));
 
-const Title = ({ kicker, children }) => (<><p className="eyebrow">{kicker}</p><h2 className="rise">{children}</h2></>);
+const Title = ({ children }) => <h2>{children}</h2>;
 const Sample = ({ w }) => w.commitsSampled && <p className="foot">Based on a sample of your commits.</p>;
 
 export function Opening({ w, reduced }) {
@@ -23,19 +23,19 @@ export function Opening({ w, reduced }) {
       <div className="body center-text">
         <Avatar user={w.user} size={104} />
         <p className="eyebrow">{w.year} wrapped</p>
-        <h2 className="rise">{w.user.name || w.user.login}</h2>
-        <p className="lead">A quiet year on GitHub{sofar ? ', so far' : ''}. No public contributions in {w.year}. Private work does not show up here, and rest is allowed.</p>
+        <h2>{w.user.name || w.user.login}</h2>
+        <p className="lead">No public contributions in {w.year}{sofar ? ' so far' : ''}. Private work is not counted here, and a year off is allowed.</p>
       </div>
     );
   }
-  const quip = w.totals.commits > 1000 ? '. Your keyboard filed a complaint.' : w.totals.commits < 100 ? '. Quality over quantity, right?' : '. Respectable noise.';
+  const quip = w.totals.commits > 1000 ? ' Your keyboard would like a word.' : w.totals.commits < 100 ? ' Few, but they compiled. Probably.' : ' Not bad for someone with meetings.';
   return (
     <div className="body center-text">
       <Avatar user={w.user} size={104} />
       <p className="eyebrow">{w.year} wrapped{sofar ? ', so far' : ''}</p>
-      <h2 className="rise">{w.user.name || w.user.login}</h2>
+      <h2>{w.user.name || w.user.login}</h2>
       <p className="mega" aria-label={`${w.totals.commits} commits`}>{fmt(n)}</p>
-      <p className="lead">commits {sofar ? 'so far this year' : 'this year'}{quip}</p>
+      <p className="lead">commits {sofar ? 'so far this year' : 'this year'}.{quip}</p>
       <ul className="chips">
         <li><b>{fmt(w.totals.prs)}</b> pull requests</li>
         <li><b>{fmt(w.totals.issues)}</b> issues</li>
@@ -53,10 +53,10 @@ export function Calendar({ w }) {
   const active = past.filter((d) => d.count > 0).length;
   return (
     <div className="body">
-      <Title kicker="Your year at a glance">{active} days with contributions, {past.length - active} without.</Title>
+      <Title>{active} days with contributions, {past.length - active} without.</Title>
       <Heatmap calendar={w.calendar} label={`Contribution heatmap for ${w.year}`} />
       <div className="split">
-        <p className="lead">{MONTHS[m]} was your loudest month with {fmt(w.byMonth[m])} contributions.</p>
+        <p className="lead">{MONTHS[m]} was your busiest month, with {fmt(w.byMonth[m])} contributions.</p>
         <Bars values={w.byMonth} labels={MONTHS.map((x) => x[0])} names={MONTHS} highlight={m} label="Contributions per month" />
       </div>
     </div>
@@ -66,12 +66,12 @@ export function Calendar({ w }) {
 export function Hours({ w }) {
   const h = peak(w.byHour);
   const part = dayPart(w.byHour);
-  const quip = { night: 'Sleep is a rumor.', morning: 'Coffee first, bugs second.', afternoon: 'Peak post-lunch productivity.', evening: 'You code once the world calms down.' }[part.id];
+  const quip = { night: 'Your editor has never seen daylight.', morning: 'Before standup, apparently.', afternoon: 'Right after lunch, like clockwork.', evening: 'Dinner can wait, the build cannot.' }[part.id];
   return (
     <div className="body split">
       <div className="col">
-        <Title kicker="Time of day">You committed most around {hourLabel(h)}.</Title>
-        <p className="lead">{part.share}% of your commits landed in the {part.label}. {quip}</p>
+        <Title>You committed most around {hourLabel(h)}.</Title>
+        <p className="lead">{part.label} accounts for {part.share}% of your commits. {quip}</p>
       </div>
       <div className="col">
         <Bars values={w.byHour} labels={w.byHour.map((_, i) => String(i))} names={w.byHour.map((_, i) => hourLabel(i))} highlight={h} labelEvery={6} label="Commits per hour of day" />
@@ -87,8 +87,8 @@ export function Weekdays({ w }) {
   return (
     <div className="body split">
       <div className="col">
-        <Title kicker="Day of the week">{WEEKDAYS[d]} was your day.</Title>
-        <p className="lead">{weekend}% of your contributions happened on weekends. {weekend > 30 ? 'Weekends are just weekdays with fewer meetings.' : 'Healthy boundaries, impressive.'}</p>
+        <Title>You contributed most on {WEEKDAYS[d]}s.</Title>
+        <p className="lead">{weekend}% of your contributions happened on weekends. {weekend > 30 ? 'So much for days off.' : 'Weekends stayed mostly weekend.'}</p>
       </div>
       <Bars values={w.byWeekday} labels={WEEKDAYS.map((x) => x.slice(0, 3))} names={WEEKDAYS} highlight={d} label="Contributions per weekday" />
     </div>
@@ -99,10 +99,10 @@ export function Records({ w }) {
   const { busiestDay: b, streak: s } = w;
   return (
     <div className="body split">
-      <div className="col"><Title kicker="Personal records">The streak and the spike.</Title></div>
+      <div className="col"><Title>Longest streak and busiest day.</Title></div>
       <div className="col">
-      {s.longest > 0 && <div className="stat rise"><span className="mega sm">{s.longest}</span><p>day streak{s.start ? `, ${dayLabel(s.start)} to ${dayLabel(s.end)}` : ''}</p></div>}
-      {b && <div className="stat rise"><span className="mega sm">{b.count}</span><p>contributions on {dayLabel(b.date)}, your busiest day</p></div>}
+      {s.longest > 0 && <div className="stat"><span className="mega sm">{s.longest}</span><p>day streak{s.start ? `, ${dayLabel(s.start)} to ${dayLabel(s.end)}` : ''}</p></div>}
+      {b && <div className="stat"><span className="mega sm">{b.count}</span><p>contributions on {dayLabel(b.date)}, your busiest day</p></div>}
       </div>
     </div>
   );
@@ -113,7 +113,7 @@ export function Languages({ w }) {
   return (
     <div className="body split">
       <div className="col">
-        <Title kicker="Languages">{top.name} ran the show.</Title>
+        <Title>{top.name} was your top language.</Title>
         <div className="stack" role="img" aria-label="Language share">
           {w.languages.map((l) => <span key={l.name} style={{ width: `${l.share * 100}%`, background: l.color || '#888' }} />)}
         </div>
@@ -131,14 +131,14 @@ export function Repos({ w }) {
   return (
     <div className="body split">
       <div className="col">
-        <Title kicker="Where the time went">Your most loved repos.</Title>
+        <Title>Your most active repositories.</Title>
         <p className="hint">Ranked by commits this year.</p>
       </div>
       <ol className="list repos">
         {w.topRepos.map((r, i) => (
           <li key={r.fullName}>
             <span className="rank" aria-hidden="true">{i + 1}</span>
-            <a href={r.url} target="_blank" rel="noopener noreferrer"><span>{r.name}</span><small>{r.language || 'no language'} · {r.stars} stars</small></a>
+            <a href={r.url} target="_blank" rel="noopener noreferrer"><span>{r.name}</span><small>{r.language || 'no language'}, {r.stars} stars</small></a>
             <b>{fmt(r.commits)}</b>
           </li>
         ))}
@@ -152,7 +152,7 @@ export function Messages({ w }) {
   return (
     <div className="body split">
       <div className="col">
-      <Title kicker="Commit messages">What you said to git.</Title>
+      <Title>What you said to git.</Title>
       {topWords.length > 0 && (
         <p className="words" aria-label="Most used words">
           {topWords.slice(0, 6).map((t, i) => <span key={t.word} style={{ fontSize: `${Math.max(1, 2.1 - i * 0.28)}rem` }}>{t.word}<sup>{t.count}</sup></span>)}
@@ -168,27 +168,18 @@ export function Messages({ w }) {
   );
 }
 
-// Gerçek veriden tek satır; persona.reasons'taki cümleleri tekrar etmez.
-function wink(w) {
-  const b = w.busiestDay, r = w.topRepos[0];
-  if (b && b.count > 1) return `On ${dayLabel(b.date)} you made ${b.count} contributions in one day. Someone had a deadline.`;
-  if (r) return `${r.name} got most of your attention. The other repos have noticed.`;
-  return '';
-}
-
 export function Quiz({ quiz, picked, onPick, reduced }) {
   const done = picked != null;
   const right = done && picked === quiz.answer;
   return (
     <div className="body center-text">
-      <p className="eyebrow">Quick guess</p>
-      <h2 className="rise">{quiz.q}</h2>
+      <h2>{quiz.q}</h2>
       <div className="quiz" role="group" aria-label="Answers">
         {quiz.options.map((o, i) => (
           <button type="button" key={o} disabled={done} className={!done ? '' : i === quiz.answer ? 'right' : i === picked ? 'wrong' : ''} onClick={() => onPick(i)}>{o}</button>
         ))}
       </div>
-      <p className="hint" aria-live="polite">{!done ? 'Pick one, or tap ahead to skip.' : right ? 'Nailed it.' : `Not quite. It was ${quiz.options[quiz.answer]}.`}</p>
+      <p className="hint" aria-live="polite">{!done ? 'Pick one, or tap ahead to skip.' : right ? 'Correct. You do know yourself.' : `It was ${quiz.options[quiz.answer]}. The commit log does not lie.`}</p>
       {right && !reduced && <Confetti n={24} />}
     </div>
   );
@@ -198,7 +189,7 @@ export function Badges({ w, score }) {
   const all = badgesFor(w);
   return (
     <div className="body">
-      <Title kicker="Achievements">{all.filter((b) => b.earned).length} of {all.length} badges unlocked.</Title>
+      <Title>{all.filter((b) => b.earned).length} of {all.length} badges unlocked.</Title>
       <ul className="badges">
         {all.map((b) => (
           <li key={b.id} className={b.earned ? 'on' : ''}>
@@ -207,36 +198,42 @@ export function Badges({ w, score }) {
           </li>
         ))}
       </ul>
-      {score.total > 0 && <p className="hint">You guessed {score.right} of {score.total} right. {score.right === score.total ? 'You know yourself well.' : 'Your commit log knows you better than you do.'}</p>}
+      {score.total > 0 && <p className="hint">You guessed {score.right} of {score.total} right. {score.right === score.total ? 'You know your own habits.' : 'Your commit log knows you better than you do.'}</p>}
     </div>
   );
 }
 
 export function Persona({ w, reduced }) {
-  const line = wink(w);
   return (
     <div className="body center-text">
       <p className="eyebrow">Your developer persona</p>
-      <h2 className="mega persona rise">{w.persona.title}</h2>
+      <h2 className="mega persona">{w.persona.title}</h2>
       <p className="lead">{w.persona.tagline}</p>
       {w.persona.reasons.length > 0 && <ul className="reasons">{w.persona.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
-      {line && <p className="hint">{line}</p>}
       {!reduced && <Confetti />}
     </div>
   );
 }
 
 export function Share({ w, cardRef, storyRef, onRefresh }) {
+  const [kind, setKind] = useState('story'); // 'story' 9:16 | 'post' 4:5; önizleme seçilen biçimi gösterir
   return (
     <div className="body split share">
-      <SummaryCard w={w} ref={cardRef} />
-      <div className="col">
-      <div className="story-offscreen" aria-hidden="true"><SummaryCard w={w} ref={storyRef} variant="story" /></div>
-      <Boundary><Suspense fallback={null}><ShareDock wrapped={w} targetRef={cardRef} storyRef={storyRef} /></Suspense></Boundary>
-      <div className="row">
-        <button type="button" className="ghost" onClick={onRefresh}>Refresh data</button>
+      <div className="share-preview">
+        {/* yakalanan kartlar ekran dışında sabit boyutta durur (PNG ekran boyutundan etkilenmez); görünen, küçültülmüş kopyadır */}
+        <div className="story-offscreen" aria-hidden="true"><SummaryCard w={w} ref={cardRef} /></div>
+        <div className={kind === 'story' ? 'story-thumb' : 'story-thumb post-thumb'}><SummaryCard w={w} variant={kind === 'story' ? 'story' : undefined} /></div>
+        <p className="hint">{kind === 'story' ? 'Story, 1080 x 1920' : 'Post, 4:5'}</p>
       </div>
-      <HowCalculated />
+      <div className="col share-side">
+      <div className="story-offscreen" aria-hidden="true"><SummaryCard w={w} ref={storyRef} variant="story" /></div>
+      <h2 className="wide-only">Share your year</h2>
+      <p className="sub wide-only">Pick a format, then send the image or the link.</p>
+      <Boundary><Suspense fallback={null}><ShareDock wrapped={w} targetRef={cardRef} storyRef={storyRef} kind={kind} onKind={setKind} /></Suspense></Boundary>
+      <div className="share-foot">
+        <HowCalculated />
+        <button type="button" className="link" onClick={onRefresh}>Refresh data</button>
+      </div>
       </div>
     </div>
   );

@@ -13,16 +13,19 @@ async function renderPng(node) {
 const IMG_ERR = 'Could not create the image. Please try again.';
 const fail = (msg) => Object.assign(new Error(msg), { shown: true });
 
-export default function ShareDock({ wrapped, targetRef, storyRef }) {
+export default function ShareDock({ wrapped, targetRef, storyRef, kind, onKind }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
-  const [fmtId, setFmtId] = useState('story'); // 'story' 9:16 | 'post' 4:5
   const cache = useRef({}); // PNG önceden üretilir: Safari paylaşımı, tıklamadan sonra uzun beklemeyi kullanıcı hareketi saymaz
   const { year, user } = wrapped;
-  const kind = fmtId === 'story' && storyRef ? 'story' : 'post'; // storyRef yoksa 4:5'e düş
   const fileName = `github-wrapped-${year}-${user.login}-${kind}.png`;
   const url = `${location.origin}${location.pathname}?u=${encodeURIComponent(user.login)}&year=${year}`;
-  const text = `My ${year} on GitHub, wrapped: ${wrapped.persona.title}.`;
+  const facts = [
+    `${new Intl.NumberFormat('en-US').format(wrapped.totals.commits)} commits`,
+    wrapped.streak.longest > 1 && `a ${wrapped.streak.longest}-day streak`,
+    wrapped.languages[0] && `mostly ${wrapped.languages[0].name}`,
+  ].filter(Boolean).join(', ');
+  const text = `My ${year} on GitHub: ${wrapped.persona.title}. ${facts}.`;
 
   const png = () => (cache.current[kind] ??= (async () => {
     const node = (kind === 'story' ? storyRef : targetRef)?.current;
@@ -84,27 +87,21 @@ export default function ShareDock({ wrapped, targetRef, storyRef }) {
 
   return (
     <div className="share-dock">
-      {storyRef && (
-        <div className="share-dock__fmt" role="group" aria-label="Image format">
-          <button type="button" aria-pressed={kind === 'story'} onClick={() => setFmtId('story')}>Story 9:16</button>
-          <button type="button" aria-pressed={kind === 'post'} onClick={() => setFmtId('post')}>Post 4:5</button>
-        </div>
-      )}
-      <button type="button" onClick={share} disabled={busy} aria-busy={busy} aria-label="Share your wrapped card">
-        {busy ? 'Working...' : 'Share'}
-      </button>
-      <button type="button" onClick={save} disabled={busy} aria-label="Download your wrapped card as PNG">
-        Download image
-      </button>
-      <button type="button" onClick={copy} disabled={busy} aria-label="Copy link to your wrapped">
-        Copy link
-      </button>
-      <a href={tweet} target="_blank" rel="noopener noreferrer" aria-label="Share on X (Twitter)">
-        Share on X
-      </a>
-      <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">
-        LinkedIn
-      </a>
+      <div className="share-dock__fmt" role="group" aria-label="Image format">
+        <button type="button" aria-pressed={kind === 'story'} onClick={() => onKind('story')}>Story<small>9:16</small></button>
+        <button type="button" aria-pressed={kind === 'post'} onClick={() => onKind('post')}>Post<small>4:5</small></button>
+      </div>
+      <div className="share-dock__main">
+        <button type="button" className="share-dock__go" onClick={share} disabled={busy} aria-busy={busy} aria-label="Share your wrapped card">
+          {busy ? 'Working...' : 'Share image'}
+        </button>
+        <button type="button" onClick={save} disabled={busy} aria-label="Download your wrapped card as PNG">Download</button>
+      </div>
+      <div className="share-dock__links">
+        <button type="button" onClick={copy} disabled={busy} aria-label="Copy link to your wrapped">Copy link</button>
+        <a href={tweet} target="_blank" rel="noopener noreferrer" aria-label="Share on X (Twitter)">Post on X</a>
+        <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">LinkedIn</a>
+      </div>
       <p className="share-dock__msg" role="status">{msg}</p>
     </div>
   );

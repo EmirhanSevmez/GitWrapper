@@ -1,9 +1,22 @@
-.share-dock { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
-.share-dock button, .share-dock a {
-  font: inherit; padding: 8px 14px; border-radius: 999px; cursor: pointer;
-  border: 1px solid currentColor; background: transparent; color: inherit; text-decoration: none;
-}
+/* Paylaşım paneli: biçim seçici (ikili anahtar), iki ana eylem, üç küçük bağlantı. Öncelik sırası yukarıdan aşağı. */
+.share-dock { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 420px; margin-inline: auto; }
+.share-dock button, .share-dock a { font: inherit; color: inherit; text-align: center; text-decoration: none; cursor: pointer; border: 0; background: transparent; }
 .share-dock button:disabled { opacity: .6; cursor: progress; }
-.share-dock__msg { flex-basis: 100%; margin: 0; text-align: center; min-height: 1.2em; font-size: .85rem; }
-.share-dock__fmt { flex-basis: 100%; display: flex; gap: 8px; justify-content: center; }
-.share-dock button[aria-pressed=true] { background: #39d353; border-color: #39d353; color: #04130a; font-weight: 700; }
+
+.share-dock__fmt { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.05); }
+.share-dock__fmt button { padding: 9px; border-radius: 9px; font-weight: 600; color: var(--muted); }
+.share-dock__fmt button:hover { color: var(--fg); }
+.share-dock__fmt button[aria-pressed=true] { background: rgba(255,255,255,.14); color: var(--fg); }
+.share-dock__fmt small { font-weight: 400; font-size: .8em; opacity: .75; margin-left: 5px; }
+
+.share-dock__main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.share-dock__main button { padding: 14px 12px; border-radius: 12px; font-weight: 700; border: 1px solid var(--line); }
+.share-dock__main button:not(:disabled):hover { background: rgba(255,255,255,.1); }
+.share-dock__main .share-dock__go { background: var(--accent); border-color: var(--accent); color: #04130a; }
+.share-dock__main .share-dock__go:not(:disabled):hover { background: var(--accent); filter: brightness(1.1); }
+
+.share-dock__links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.share-dock__links > * { padding: 10px 6px; border-radius: 10px; font-size: .88rem; background: rgba(255,255,255,.06); }
+.share-dock__links > *:not(:disabled):hover { background: rgba(255,255,255,.13); }
+
+.share-dock__msg { margin: 0; text-align: center; min-height: 1.2em; font-size: .85rem; color: var(--muted); }

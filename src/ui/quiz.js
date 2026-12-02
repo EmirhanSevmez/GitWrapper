@@ -17,5 +17,5 @@ export function hoursQuiz(w) {
 
 export function languageQuiz(w) {
   const names = w.languages.slice(0, 4).map((l) => l.name).sort();
-  return { q: 'Which language ran your year?', options: names, answer: names.indexOf(w.languages[0].name) };
+  return { q: 'Which language did you use most?', options: names, answer: names.indexOf(w.languages[0].name) };
 }

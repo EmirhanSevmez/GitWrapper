@@ -2,16 +2,16 @@ const pct = (n) => Math.round(n * 100) + '%';
 const sum = (a, from, to) => a.slice(from, to).reduce((x, y) => x + y, 0);
 
 const PERSONAS = {
-  ghost: ['Ghost', 'Present in spirit, mostly absent from the commit log.'],
-  'streak-machine': ['Streak Machine', 'You treated the contribution graph like a pet that needs feeding.'],
-  marathoner: ['Marathoner', 'Not a sprint, not a hackathon. Just relentless showing up.'],
-  'night-owl': ['Night Owl', 'Your best code ships after the sun gives up.'],
-  'early-bird': ['Early Bird', 'Commits land before the coffee has finished brewing.'],
-  'weekend-warrior': ['Weekend Warrior', 'Weekdays are for meetings. Saturdays are for shipping.'],
-  'one-repo-loyalist': ['One-Repo Loyalist', 'Why date around when you have found The One (repository)?'],
-  'pr-diplomat': ['PR Diplomat', 'You do not push to main, you build consensus.'],
-  polyglot: ['Polyglot', 'Fluent in more languages than most dinner parties.'],
-  'steady-hand': ['Steady Hand', 'No drama, no extremes. Just solid, regular work.'],
+  ghost: ['Ghost', 'You were here. The commit log just cannot prove it.'],
+  'streak-machine': ['Streak Machine', 'You fed the contribution graph every single day, like a pet.'],
+  marathoner: ['Marathoner', 'Most people take days off. You heard about that once.'],
+  'night-owl': ['Night Owl', 'Your best work ships long after everyone else has logged off.'],
+  'early-bird': ['Early Bird', 'Your commits arrive before most people find their coffee.'],
+  'weekend-warrior': ['Weekend Warrior', 'Saturday is just Monday with fewer meetings.'],
+  'one-repo-loyalist': ['One-Repo Loyalist', 'One repository got nearly all of your attention. The others noticed.'],
+  'pr-diplomat': ['PR Diplomat', 'You rarely push straight to main. Your reviewers thank you.'],
+  polyglot: ['Polyglot', 'You switch languages the way other people switch tabs.'],
+  'steady-hand': ['Steady Hand', 'No heroics, no all-nighters. Just steady work.'],
 };
 
 /** Saf ve deterministik: ilk eşleşen kural kazanır. w: totals, byHour (null olabilir), byWeekday, calendar, streak, topRepos, languages içeren Wrapped. */

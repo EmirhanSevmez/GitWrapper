@@ -23,7 +23,7 @@ export async function mockLoad(username, year, onProgress, mock) {
       calendar: w.calendar.map((d) => ({ ...d, count: 0 })),
       byHour: null, messages: null, byWeekday: Array(7).fill(0), byMonth: Array(12).fill(0),
       streak: { longest: 0, start: null, end: null }, busiestDay: null, languages: [], topRepos: [],
-      persona: { id: 'ghost', title: 'Ghost', tagline: 'Present in spirit, mostly absent from the commit log.', reasons: [] },
+      persona: { id: 'ghost', title: 'Ghost', tagline: 'You were here. The commit log just cannot prove it.', reasons: [] },
     };
   }
   return w;
