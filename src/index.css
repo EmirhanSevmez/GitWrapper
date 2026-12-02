@@ -12,7 +12,8 @@ body { margin: 0; min-width: 320px; min-height: 100dvh; overflow-x: hidden; back
 #root { min-height: 100dvh; display: grid; place-items: center; }
 h1, h2, p, ul, ol, dl, figure, blockquote { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-svg, img { display: block; max-width: 100%; }
+/* #root ile sınırlı: html2canvas yazı tabanını body'ye eklediği satır içi bir <img> ile ölçer; genel `img { display: block }` o ölçümü bozup PNG'de bütün yazıları aşağı kaydırıyordu */
+:where(#root) svg, :where(#root) img { display: block; max-width: 100%; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 6px; }
 a { color: inherit; }
 details { color: var(--muted); font-size: .85rem; line-height: 1.5; }
