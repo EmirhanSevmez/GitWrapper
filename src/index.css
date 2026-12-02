@@ -39,7 +39,8 @@ h2 { font-size: clamp(1.6rem, 7vw, 2.1rem); line-height: 1.12; letter-spacing: -
 form { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 label { font-size: .85rem; color: var(--muted); }
 .field { display: flex; align-items: center; gap: 8px; background: #151b24; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
-.field:focus-within { border-color: var(--accent); }
+.field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+.field input:focus-visible { outline: 0; } /* odak halkası dış kutuda; içteki ikinci çerçeve kaba duruyordu */
 .field span { color: var(--muted); }
 input, select { font: inherit; font-size: 1.05rem; color: var(--fg); background: transparent; border: 0; outline: 0; padding: 14px 0; width: 100%; }
 select { background: #151b24; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
